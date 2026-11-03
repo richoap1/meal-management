@@ -10,6 +10,7 @@ use App\Http\Controllers\MealPlanController;
 use App\Http\Controllers\MealPrepController;
 use App\Http\Controllers\MembershipController;
 use App\Http\Controllers\RecipeController;
+use App\Http\Controllers\ShoppingListController;
 use App\Http\Controllers\StoreController;
 use Illuminate\Support\Facades\Route;
 
@@ -42,6 +43,7 @@ Route::middleware(['auth'])->group(function () {
     Route::post('/calendar/entries', [MealPlanController::class, 'store'])->name('calendar.entries.store');
     Route::patch('/calendar/entries/{entry}', [MealPlanController::class, 'update'])->name('calendar.entries.update');
     Route::delete('/calendar/entries/{entry}', [MealPlanController::class, 'destroy'])->name('calendar.entries.destroy');
+    Route::get('/shopping-list', [ShoppingListController::class, 'index'])->name('shopping-list.index');
 
     // Stores & Products
     Route::get('/stores', [StoreController::class, 'index'])->name('stores.index');

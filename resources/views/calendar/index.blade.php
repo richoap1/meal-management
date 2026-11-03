@@ -40,8 +40,9 @@
         document.addEventListener('DOMContentLoaded', () => {
             const modal = document.getElementById('mealModal');
             const csrf = document.querySelector('meta[name="csrf-token"]').content;
+            const mobileCalendar = window.matchMedia('(max-width: 639px)');
             const calendar = new FullCalendar.Calendar(document.getElementById('calendar'), {
-                initialView: 'dayGridMonth',
+                initialView: mobileCalendar.matches ? 'listWeek' : 'dayGridMonth',
                 height: 'auto',
                 events: '{{ route('calendar.events') }}',
                 eventClick: ({ event }) => {
@@ -123,6 +124,9 @@
                 },
             });
             calendar.render();
+            mobileCalendar.addEventListener('change', ({ matches }) => {
+                calendar.changeView(matches ? 'listWeek' : 'dayGridMonth');
+            });
             document.getElementById('closeModal').onclick = () => modal.classList.add('hidden');
             window.moveMeal = async (id, currentDate) => {
                 const date = prompt('New date (YYYY-MM-DD)', currentDate);

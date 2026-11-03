@@ -1,20 +1,22 @@
 @extends ('layouts.app')
 
 @section ('content')
-    <div class="flex flex-col items-center justify-center min-h-[80vh] gap-16">
+    <div class="flex min-h-[80vh] flex-col items-center justify-center gap-10 sm:gap-16">
         <!-- Hero Section -->
-        <div class="text-center max-w-3xl px-4 mt-12">
+        <div class="mt-8 max-w-3xl px-2 text-center sm:mt-12 sm:px-4">
             <span
                 class="bg-blue-50 text-blue-600 font-semibold px-4 py-1.5 rounded-full text-sm tracking-wide"
             >
                 Aplikasi Perencana Makan #1
             </span>
-            <h1 class="text-4xl md:text-6xl font-extrabold text-gray-900 mt-6 leading-tight">
+            <h1
+                class="mt-6 text-4xl font-extrabold leading-tight text-gray-900 sm:text-5xl md:text-6xl"
+            >
                 Rencanakan Menu Makan, <br class="hidden md:block" />
                 <span class="text-blue-600">Hemat Waktu & Biaya</span>
             </h1>
             <!-- prettier-ignore -->
-            <p class="text-lg text-gray-600 mt-6 mb-8 leading-relaxed">
+            <p class="mb-8 mt-6 text-base leading-relaxed text-gray-600 sm:text-lg">
                 Atur jadwal makan mingguan Anda dengan fitur kalender interaktif. Lacak nutrisi,
                 kelola daftar belanja, dan capai target kesehatan Anda dengan lebih mudah.
             </p>
@@ -35,16 +37,21 @@
         </div>
 
         <!-- Features Section -->
-        <div id="fitur" class="w-full max-w-6xl pt-12 pb-24 border-t border-gray-100 mt-8">
-            <div class="text-center mb-12">
-                <h2 class="text-3xl font-bold text-gray-800">Kenapa Menggunakan PlannerApp?</h2>
+        <div
+            id="fitur"
+            class="mt-8 w-full max-w-6xl border-t border-gray-100 pb-14 pt-10 sm:pb-24 sm:pt-12"
+        >
+            <div class="mb-8 text-center sm:mb-12">
+                <h2 class="text-2xl font-bold text-gray-800 sm:text-3xl">
+                    Kenapa Menggunakan Mealwise?
+                </h2>
                 <p class="text-gray-500 mt-2">Fasilitas lengkap untuk kebutuhan manajemen dapur Anda.</p>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-3 gap-8 px-4">
                 <!-- Fitur 1 -->
                 <div
-                    class="bg-white p-8 rounded-2xl shadow-sm border border-gray-100 hover:shadow-md transition"
+                    class="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm transition hover:shadow-md sm:p-8"
                 >
                     <div
                         class="w-14 h-14 bg-blue-50 rounded-xl flex items-center justify-center text-blue-600 mb-6"
@@ -70,7 +77,7 @@
 
                 <!-- Fitur 2 -->
                 <div
-                    class="bg-white p-8 rounded-2xl shadow-sm border border-gray-100 hover:shadow-md transition"
+                    class="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm transition hover:shadow-md sm:p-8"
                 >
                     <div
                         class="w-14 h-14 bg-green-50 rounded-xl flex items-center justify-center text-green-600 mb-6"
@@ -99,7 +106,7 @@
 
                 <!-- Fitur 3 -->
                 <div
-                    class="bg-white p-8 rounded-2xl shadow-sm border border-gray-100 hover:shadow-md transition"
+                    class="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm transition hover:shadow-md sm:p-8"
                 >
                     <div
                         class="w-14 h-14 bg-purple-50 rounded-xl flex items-center justify-center text-purple-600 mb-6"

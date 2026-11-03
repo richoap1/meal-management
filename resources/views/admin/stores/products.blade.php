@@ -39,14 +39,37 @@
                         @forelse ($products as $product)
                             <tr>
                                 <td class="flex items-center gap-3 px-5 py-3">
-                                    <div class="h-12 w-12 overflow-hidden rounded-lg bg-gray-100">
+                                    @php
+                                        $productIcon = match ($product->category) {
+                                            'Karbohidrat' => '🍚',
+                                            'Protein' => '🥚',
+                                            'Sayuran' => '🥬',
+                                            default => '🛒',
+                                        };
+                                    @endphp
+                                    <div
+                                        class="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-emerald-50 text-2xl"
+                                    >
                                         @if ($product->image_path)
                                             <img
                                                 src="{{ asset('storage/' . $product->image_path) }}"
                                                 alt="{{ $product->product_name }}"
                                                 class="h-full w-full object-cover"
+                                                onerror="
+                                                    this.hidden = true;
+                                                    this.nextElementSibling.hidden = false;
+                                                "
                                             />
                                         @endif
+                                        <span
+                                            data-product-image-fallback
+                                            role="img"
+                                            aria-label="{{ $product->product_name }}"
+                                            @if ($product->image_path)
+                                                hidden
+                                            @endif
+                                            >{{ $productIcon }}</span
+                                        >
                                     </div>
                                     <span class="font-semibold text-gray-900"
                                         >{{ $product->product_name }}

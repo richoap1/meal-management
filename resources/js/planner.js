@@ -23,6 +23,31 @@ const escapeHtml = (value) =>
             })[character],
     );
 
+function productIcon(category, name) {
+    const normalizedName = String(name ?? '').toLocaleLowerCase('id');
+
+    if (normalizedName.includes('beras')) {
+        return '🍚';
+    }
+    if (normalizedName.includes('tepung')) {
+        return '🌾';
+    }
+    if (normalizedName.includes('kentang') || normalizedName.includes('ubi')) {
+        return '🥔';
+    }
+    if (category === 'Protein') {
+        return normalizedName.includes('ikan') || normalizedName.includes('udang') ? '🐟' : '🥚';
+    }
+    if (category === 'Sayuran') {
+        return '🥬';
+    }
+    if (category === 'Karbohidrat') {
+        return '🌾';
+    }
+
+    return '🛒';
+}
+
 function showError(message) {
     $('alert').textContent = message;
     $('alert').hidden = false;
@@ -417,11 +442,18 @@ function renderPlan(result) {
                                         (item) => `
                                             <li class="product-item">
                                                 <img
-                                                    src="${escapeHtml(item.image_url)}"
+                                            ${item.image_url ? `src="${escapeHtml(item.image_url)}"` : 'hidden'}
                                                     alt="${escapeHtml(item.name)}"
                                                     loading="lazy"
-                                                >
-                                                <span>
+                                            onerror="this.hidden = true; this.nextElementSibling.hidden = false;"
+                                        >
+                                        <span
+                                            class="product-image-fallback"
+                                            role="img"
+                                            aria-label="${escapeHtml(item.name)}"
+                                            ${item.image_url ? 'hidden' : ''}
+                                        >${productIcon(category, item.name)}</span>
+                                        <span>
                                                     <b>${escapeHtml(item.name)}</b>
                                                     <small>
                                                         ${escapeHtml(

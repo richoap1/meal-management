@@ -34,6 +34,34 @@ class MealPrepPlannerTest extends TestCase
         );
     }
 
+    public function test_navigation_highlight_moves_from_dashboard_to_the_current_page(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $this->actingAs($admin);
+
+        $dashboardHtml = $this->get(route('admin.dashboard'))
+            ->assertOk()
+            ->getContent();
+        $plannerHtml = $this->get(route('planner.index'))
+            ->assertOk()
+            ->getContent();
+
+        $this->assertStringContainsString('aria-controls="primary-navigation"', $plannerHtml);
+        $this->assertStringContainsString('id="primary-navigation"', $plannerHtml);
+        $this->assertMatchesRegularExpression(
+            '/<a\s+href="[^"]*\/admin\/dashboard"\s+class="[^"]*text-emerald-800[^"]*"\s+aria-current="page"\s*>\s*Dashboard/s',
+            $dashboardHtml,
+        );
+        $this->assertMatchesRegularExpression(
+            '/<a\s+href="[^"]*\/planner"\s+class="[^"]*text-emerald-800[^"]*"\s+aria-current="page"\s*>\s*My Planner/s',
+            $plannerHtml,
+        );
+        $this->assertDoesNotMatchRegularExpression(
+            '/<a\s+href="[^"]*\/admin\/dashboard"[^>]*aria-current="page"/s',
+            $plannerHtml,
+        );
+    }
+
     public function test_generates_sport_specific_calorie_and_carbohydrate_targets(): void
     {
         $store = Store::create([
@@ -404,7 +432,9 @@ class MealPrepPlannerTest extends TestCase
             ->assertOk()
             ->assertSee('SI-0001')
             ->assertSee('Super Indo')
-            ->assertSee('Buah &amp; Sayur', false);
+            ->assertSee('Buah &amp; Sayur', false)
+            ->assertSee('data-product-image-fallback', false)
+            ->assertSee('aria-label="Apel Fuji"', false);
 
         $this->get(route('admin.stores.products.edit', [$superIndo, $superIndoProduct]))
             ->assertOk()
@@ -461,7 +491,11 @@ class MealPrepPlannerTest extends TestCase
         $meals = collect($response->json('meal_plan'))->flatMap(fn (array $day) => array_values($day));
         $recipes = $meals->pluck('recipe')->filter();
         $this->assertCount(21, $recipes);
-        $this->assertCount(21, $recipes->pluck('title')->unique());
+        $this->assertCount(
+            21,
+            $recipes->pluck('title')->unique(),
+            'Each generated meal should have a unique recipe title.',
+        );
         $firstRecipe = $recipes->first();
         $this->assertSame(['kompor', 'knife', 'measuring_tools', 'food_storage'], $firstRecipe['equipment']);
         $this->assertStringContainsString('kompor dan wajan', implode(' ', $firstRecipe['steps']));
@@ -474,6 +508,111 @@ class MealPrepPlannerTest extends TestCase
                 $this->assertContains($ingredient['name'], $storeProductNames);
             }
         }
+    }
+
+    public function test_generated_meals_prioritize_rice_varieties_and_limit_flour_based_carbohydrates(): void
+    {
+        $store = Store::create([
+            'name' => 'Toko Variasi Karbohidrat',
+            'address' => 'Surabaya',
+            'latitude' => -7.28,
+            'longitude' => 112.79,
+        ]);
+
+        foreach ([
+            ['Beras Putih', 'Karbohidrat', 20000],
+            ['Beras Merah', 'Karbohidrat', 25000],
+            ['Beras Basmati', 'Karbohidrat', 30000],
+            ['Tepung Terigu', 'Karbohidrat', 5000],
+            ['Tepung Tapioka', 'Karbohidrat', 6000],
+            ['Tepung Maizena', 'Karbohidrat', 7000],
+            ['Tempe', 'Protein', 10000],
+            ['Dada Ayam', 'Protein', 12000],
+            ['Brokoli', 'Sayuran', 5000],
+            ['Bayam', 'Sayuran', 6000],
+        ] as [$name, $category, $price]) {
+            StoreProduct::create([
+                'store_id' => $store->id,
+                'product_name' => $name,
+                'price' => $price,
+                'category' => $category,
+                'is_available' => true,
+            ]);
+        }
+
+        $response = $this->postJson('/api/meal-prep/generate', $this->planPayload($store, [
+            'budget' => 300000,
+            'sport' => 'normal',
+        ]))->assertOk();
+
+        $carbohydrateShoppingList = collect($response->json('shopping_list.Karbohidrat'));
+        $shoppingProducts = collect($response->json('shopping_list'))->flatten(1);
+        $recipeCarbohydrates = collect($response->json('meal_plan'))
+            ->flatten(1)
+            ->filter(fn (array $meal): bool => isset($meal['recipe']))
+            ->flatMap(fn (array $meal) => collect($meal['recipe']['ingredients'])
+                ->where('category', 'Karbohidrat')
+                ->pluck('name'));
+
+        $this->assertSame(
+            1,
+            $carbohydrateShoppingList->filter(fn (array $item): bool => str_contains(mb_strtolower($item['name']), 'tepung'))->count(),
+        );
+        $this->assertNotEmpty($shoppingProducts);
+        $this->assertSame(
+            0,
+            $shoppingProducts->filter(fn (array $item): bool => $item['image_url'] !== null)->count(),
+        );
+        $this->assertSame(
+            ['Beras Putih', 'Beras Merah', 'Beras Basmati'],
+            $recipeCarbohydrates->all(),
+        );
+    }
+
+    public function test_generated_recipes_use_named_meals_instead_of_joined_ingredient_names(): void
+    {
+        $store = Store::create([
+            'name' => 'Toko Nama Hidangan',
+            'address' => 'Surabaya',
+            'latitude' => -7.28,
+            'longitude' => 112.79,
+        ]);
+
+        foreach ([
+            ['Beras Putih', 'Karbohidrat'],
+            ['Dada Ayam', 'Protein'],
+            ['Brokoli', 'Sayuran'],
+        ] as [$name, $category]) {
+            StoreProduct::create([
+                'store_id' => $store->id,
+                'product_name' => $name,
+                'price' => 10000,
+                'category' => $category,
+                'is_available' => true,
+            ]);
+        }
+
+        $response = $this->postJson('/api/meal-prep/generate', $this->planPayload($store))
+            ->assertOk();
+
+        $recipes = collect($response->json('meal_plan'))
+            ->flatten(1)
+            ->pluck('recipe')
+            ->filter()
+            ->values();
+
+        $this->assertSame(
+            [
+                'Bowl Sarapan Nasi Putih dengan Dada Ayam dan Brokoli',
+                'Nasi Putih Komplet dengan Dada Ayam dan Brokoli',
+                'Bowl Nasi Putih dengan Dada Ayam dan Brokoli',
+            ],
+            $recipes->pluck('title')->all(),
+        );
+        $this->assertSame(
+            0,
+            $recipes->filter(fn (array $recipe): bool => str_contains($recipe['title'], '+'))->count(),
+        );
     }
 
     public function test_weekly_plan_applies_the_full_budget_to_each_day_and_varies_daily_shopping(): void

@@ -1,8 +1,10 @@
 @extends ('layouts.app')
 
 @section ('content')
-    <div class="flex justify-center items-center min-h-screen bg-gray-50">
-        <div class="w-full max-w-md bg-white rounded-xl shadow-lg p-8 border border-gray-100">
+    <div class="flex min-h-[calc(100svh-8rem)] items-center justify-center bg-gray-50 py-6">
+        <div
+            class="w-full max-w-md rounded-2xl border border-gray-100 bg-white p-6 shadow-lg sm:p-8"
+        >
             <h2 class="text-2xl font-bold text-center text-gray-800 mb-6">Buat Akun Baru</h2>
             <form action="{{ route('register.post') }}" method="POST" class="flex flex-col gap-4">
                 @csrf

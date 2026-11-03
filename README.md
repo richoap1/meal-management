@@ -1,6 +1,6 @@
 <div align="center">
 
-# 🍽️ Meal Management System
+# 🍽️ Mealwise
 
 Aplikasi web berbasis Laravel untuk mengelola dan mengatur manajemen makanan secara efisien, terstruktur, dan mudah digunakan.
 
@@ -13,7 +13,7 @@ Aplikasi web berbasis Laravel untuk mengelola dan mengatur manajemen makanan sec
 ---
 
 ## 📖 Tentang Proyek
-**Meal Management System** adalah solusi digital yang dibangun menggunakan framework Laravel untuk mempermudah pencatatan, penjadwalan, serta pengelolaan data terkait makanan. Sistem ini dirancang untuk memberikan pengalaman pengguna yang cepat, responsif, dan aman.
+**Mealwise** adalah aplikasi manajemen makanan berbasis Laravel untuk merencanakan menu, mengatur jadwal makan, memantau nutrisi, dan menyiapkan daftar belanja mingguan dengan mudah.
 
 ---
 

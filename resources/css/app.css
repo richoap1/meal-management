@@ -21,30 +21,12 @@ html {
 }
 
 body {
-    overflow-x: hidden;
-}
-
-nav > div {
-    min-width: 0;
-}
-
-nav > div > div:last-child {
-    display: flex;
-    align-items: center;
-    gap: 0.9rem;
-    min-width: 0;
-    overflow-x: auto;
-    scrollbar-width: thin;
-    white-space: nowrap;
-}
-
-nav a,
-nav button {
-    flex: 0 0 auto;
+    overflow-x: clip;
 }
 
 main.max-w-7xl {
     width: 100%;
+    min-width: 0;
 }
 
 input,
@@ -58,22 +40,6 @@ img {
 }
 
 @media (max-width: 639px) {
-    nav {
-        padding: 0.75rem 1rem !important;
-    }
-    nav > div {
-        align-items: flex-start;
-        flex-direction: column;
-        gap: 0.7rem;
-    }
-    nav > div > div:last-child {
-        width: 100%;
-        padding-bottom: 0.2rem;
-    }
-    nav > div > div:last-child > span {
-        border-left: 0;
-        padding-left: 0;
-    }
     main.max-w-7xl {
         padding: 1rem !important;
     }
@@ -94,20 +60,20 @@ img {
     h1 {
         overflow-wrap: anywhere;
     }
-    table {
+    .overflow-x-auto > table {
         min-width: 680px;
     }
     .overflow-x-auto {
         -webkit-overflow-scrolling: touch;
     }
-    [class*='max-w-'] {
-        max-width: 100%;
+    #primary-navigation a,
+    #primary-navigation button {
+        min-height: 2.75rem;
     }
-}
-
-@media (min-width: 640px) {
-    nav > div > div:last-child {
-        overflow-x: visible;
+    input:not([type='checkbox']):not([type='radio']),
+    select,
+    textarea {
+        font-size: 16px;
     }
 }
 

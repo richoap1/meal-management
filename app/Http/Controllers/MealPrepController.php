@@ -9,6 +9,7 @@ use App\Services\PlannerProductCategory;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 
 class MealPrepController extends Controller
@@ -127,7 +128,16 @@ class MealPrepController extends Controller
                     $product->category,
                 ) === $category)
                 ->filter(fn (StoreProduct $product) => $category !== 'Karbohidrat' || $this->canCookCarbohydrate($product, $data['equipment']))
-                ->sortBy('price')
+                ->sort(function (StoreProduct $first, StoreProduct $second) use ($category): int {
+                    if ($category === 'Karbohidrat') {
+                        $priority = $this->carbohydratePriority($first) <=> $this->carbohydratePriority($second);
+                        if ($priority !== 0) {
+                            return $priority;
+                        }
+                    }
+
+                    return $first->price <=> $second->price;
+                })
                 ->values(),
         ]);
         $buyTarget = $isSubscribed
@@ -136,6 +146,7 @@ class MealPrepController extends Controller
 
         $mealPlan = [];
         $dailyShoppingLists = [];
+        $usedRecipeCombinations = [];
         $mealTypes = ['Breakfast', 'Lunch', 'Dinner'];
         $totalCost = 0;
         $totalCalories = 0;
@@ -145,18 +156,23 @@ class MealPrepController extends Controller
             $inventory = ['Karbohidrat' => [], 'Protein' => [], 'Sayuran' => []];
             $dayTotalCost = 0;
             $selectedProductIds = [];
-            $addProduct = function (StoreProduct $product, string $category) use (&$inventory, &$dayTotalCost, &$selectedProductIds, $nutrition): void {
+            $selectedFlourCarbohydrate = false;
+            $addProduct = function (StoreProduct $product, string $category) use (&$inventory, &$dayTotalCost, &$selectedProductIds, &$selectedFlourCarbohydrate, $nutrition): void {
                 $inventory[$category][] = [
                     'name' => $product->product_name,
                     'brand' => $product->brand,
                     'package' => $product->package ?: $this->packageLabel($category, $product->product_name),
                     'price' => (float) $product->price,
-                    'image_url' => $this->productImage($category),
+                    'image_url' => $product->image_path ? Storage::disk('public')->url($product->image_path) : null,
                     'calories' => $nutrition[$category]['calories'],
                     'carbs' => $nutrition[$category]['carbs'],
                 ];
                 $dayTotalCost += $product->price;
                 $selectedProductIds[] = $product->id;
+
+                if ($category === 'Karbohidrat' && $this->isFlourCarbohydrate($product)) {
+                    $selectedFlourCarbohydrate = true;
+                }
             };
 
             foreach ($itemsByCategory as $category => $items) {
@@ -175,7 +191,9 @@ class MealPrepController extends Controller
 
                     $rotationOffset = ($day - 1) % $items->count();
                     $rotatedItems = $items->slice($rotationOffset)->concat($items->take($rotationOffset));
+                    $hasFlourCarbohydrate = $category === 'Karbohidrat' && $selectedFlourCarbohydrate;
                     $nextItem = $rotatedItems->first(fn (StoreProduct $product) => ! in_array($product->id, $selectedProductIds, true)
+                        && ! ($hasFlourCarbohydrate && $this->isFlourCarbohydrate($product))
                         && $dayTotalCost + $product->price <= $data['budget']);
                     if ($nextItem) {
                         $addProduct($nextItem, $category);
@@ -193,13 +211,9 @@ class MealPrepController extends Controller
             $totalCost += $dayTotalCost;
 
             $shuffledInventory = collect($inventory)->map(fn ($items) => collect($items)->shuffle());
+            $shuffledInventory['Karbohidrat'] = collect($inventory['Karbohidrat'])->values();
             $categoryNames = array_keys($inventory);
-            $selectionStrides = [];
-            $stride = 1;
-            foreach (['Protein', 'Sayuran', 'Karbohidrat'] as $category) {
-                $selectionStrides[$category] = $stride;
-                $stride *= max(1, $shuffledInventory[$category]->count());
-            }
+            $categoryOffsets = ['Karbohidrat' => 0, 'Protein' => 1, 'Sayuran' => 2];
             $mealIndex = 0;
             $dayCalories = 0;
             $dayCarbs = 0;
@@ -210,12 +224,31 @@ class MealPrepController extends Controller
 
                     continue;
                 }
-                $selected = [];
-                foreach ($categoryNames as $category) {
-                    $items = $shuffledInventory[$category];
-                    $selected[$category] = $items->get(intdiv($mealIndex, $selectionStrides[$category]) % $items->count());
+                $combinationCount = collect($categoryNames)
+                    ->reduce(fn (int $count, string $category): int => $count * $shuffledInventory[$category]->count(), 1);
+                $selected = collect();
+                for ($attempt = 0; $attempt < $combinationCount; $attempt++) {
+                    $candidate = [];
+                    $combinationIndex = $attempt;
+                    foreach ($categoryNames as $category) {
+                        $items = $shuffledInventory[$category];
+                        $baseIndex = ($mealIndex + $categoryOffsets[$category]) % $items->count();
+                        $candidateIndex = ($baseIndex + ($combinationIndex % $items->count())) % $items->count();
+                        $candidate[$category] = $items->get($candidateIndex);
+                        $combinationIndex = intdiv($combinationIndex, $items->count());
+                    }
+
+                    $candidate = collect($candidate);
+                    $combination = $candidate->map(fn (array $item, string $category): string => $category.':'.$item['name'])->implode('|');
+                    if (! isset($usedRecipeCombinations[$combination])) {
+                        $selected = $candidate;
+                        break;
+                    }
                 }
-                $selected = collect($selected);
+                if ($selected->isEmpty()) {
+                    $selected = collect($candidate);
+                }
+                $usedRecipeCombinations[$selected->map(fn (array $item, string $category): string => $category.':'.$item['name'])->implode('|')] = true;
                 $mealCalories = $selected->sum('calories');
                 $mealCarbs = $selected->sum('carbs');
                 $recipeIngredients = $selected->map(fn ($item, $category) => [
@@ -341,15 +374,6 @@ class MealPrepController extends Controller
         return response()->json(['status' => 'success', 'data' => $menus]);
     }
 
-    private function productImage(string $category): string
-    {
-        return match ($category) {
-            'Protein' => 'https://images.unsplash.com/photo-1604503468506-a8da13d82791?auto=format&fit=crop&w=240&q=80',
-            'Sayuran' => 'https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=240&q=80',
-            default => 'https://images.unsplash.com/photo-1536304993881-ff6e9e1d4b8c?auto=format&fit=crop&w=240&q=80',
-        };
-    }
-
     private function recipeImage(string $type): string
     {
         return match ($type) {
@@ -361,21 +385,63 @@ class MealPrepController extends Controller
 
     private function recipeFor(string $type, array $ingredients, array $equipment, string $nutritionMode): array
     {
-        $ingredientNames = collect($ingredients)->pluck('name')->all();
-        $title = match ($type) {
-            'Breakfast' => 'Sarapan bowl',
-            'Lunch' => 'Lunch bowl',
-            default => 'Dinner bowl',
-        };
-
         return [
-            'title' => $this->recipeTitlePrefix($nutritionMode).$title.': '.implode(' + ', $ingredientNames),
+            'title' => $this->recipeTitlePrefix($nutritionMode).$this->mealName($type, $ingredients),
             'ingredients' => $ingredients,
             'servings' => 1,
             'steps' => $this->cookingSteps($equipment, $ingredients),
             'equipment' => $equipment,
             'nutrition_mode' => $nutritionMode,
         ];
+    }
+
+    private function mealName(string $type, array $ingredients): string
+    {
+        $ingredientsByCategory = collect($ingredients)->keyBy('category');
+        $carbohydrate = mb_strtolower($ingredientsByCategory->get('Karbohidrat')['name'] ?? '');
+        $protein = $ingredientsByCategory->get('Protein')['name'] ?? 'Protein';
+        $vegetableName = mb_convert_case(
+            $ingredientsByCategory->get('Sayuran')['name'] ?? 'Sayuran',
+            MB_CASE_TITLE,
+            'UTF-8',
+        );
+        $proteinName = mb_convert_case($protein, MB_CASE_TITLE, 'UTF-8');
+
+        if (str_contains($carbohydrate, 'beras') || str_contains($carbohydrate, 'rice')) {
+            $riceName = mb_convert_case(
+                preg_replace('/^(beras|rice)\s*/i', 'Nasi ', $ingredientsByCategory->get('Karbohidrat')['name']),
+                MB_CASE_TITLE,
+                'UTF-8',
+            );
+
+            return match ($type) {
+                'Breakfast' => 'Bowl Sarapan '.$riceName.' dengan '.$proteinName.' dan '.$vegetableName,
+                'Lunch' => $riceName.' Komplet dengan '.$proteinName.' dan '.$vegetableName,
+                default => 'Bowl '.$riceName.' dengan '.$proteinName.' dan '.$vegetableName,
+            };
+        }
+
+        if (str_contains($carbohydrate, 'mie') || str_contains($carbohydrate, 'mi ') || str_contains($carbohydrate, 'noodle')) {
+            return match ($type) {
+                'Breakfast' => 'Bowl Sarapan Mie dengan '.$proteinName.' dan '.$vegetableName,
+                'Lunch' => 'Mie Seimbang dengan '.$proteinName.' dan '.$vegetableName,
+                default => 'Mie dengan '.$proteinName.' dan '.$vegetableName,
+            };
+        }
+
+        if (str_contains($carbohydrate, 'pasta') || str_contains($carbohydrate, 'makaroni') || str_contains($carbohydrate, 'spageti')) {
+            return match ($type) {
+                'Breakfast' => 'Bowl Sarapan Pasta dengan '.$proteinName.' dan '.$vegetableName,
+                'Lunch' => 'Pasta Seimbang dengan '.$proteinName.' dan '.$vegetableName,
+                default => 'Pasta dengan '.$proteinName.' dan '.$vegetableName,
+            };
+        }
+
+        return match ($type) {
+            'Breakfast' => 'Bowl Sarapan Gurih dengan '.$proteinName.' dan '.$vegetableName,
+            'Lunch' => 'Hidangan Seimbang dengan '.$proteinName.' dan '.$vegetableName,
+            default => 'Hidangan dengan '.$proteinName.' dan '.$vegetableName,
+        };
     }
 
     private function recipeTitlePrefix(string $nutritionMode): string
@@ -471,6 +537,23 @@ class MealPrepController extends Controller
         }
 
         return false;
+    }
+
+    private function carbohydratePriority(StoreProduct $product): int
+    {
+        $productName = mb_strtolower($product->product_name);
+
+        if (str_contains($productName, 'beras')) {
+            return 0;
+        }
+
+        return $this->isFlourCarbohydrate($product) ? 2 : 1;
+    }
+
+    private function isFlourCarbohydrate(StoreProduct $product): bool
+    {
+        return str_contains(mb_strtolower($product->product_name), 'tepung')
+            || str_contains(mb_strtolower($product->subcategory ?? ''), 'tepung');
     }
 
     private function excludedFoodTerms(string $excludedFoods): array

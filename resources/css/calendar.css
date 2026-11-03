@@ -115,10 +115,22 @@
 
 @media (max-width: 639px) {
     body {
-        overflow-x: hidden;
+        overflow-x: clip;
     }
     main.max-w-7xl {
         padding: 1rem;
+    }
+    #calendar .fc {
+        min-width: 0;
+    }
+    #calendar .fc-toolbar-title {
+        font-size: 1rem;
+    }
+    #calendar .fc-button {
+        padding: 7px 9px;
+    }
+    #calendar .fc-list-table {
+        min-width: 0;
     }
     #mealModal {
         align-items: flex-end;
