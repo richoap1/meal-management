@@ -3,7 +3,10 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>{{ config('app.name') }} | Meal planner</title>
+    <title>VELNUTRI — Smart Nutrition Ecosystem</title>
+    <meta name="description" content="VELNUTRI membantu Anda merencanakan makanan, memahami kebutuhan nutrisi, mengelola anggaran, dan menemukan bahan makanan.">
+    <meta name="theme-color" content="#173d35">
+    <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
 
     <!-- CSRF Token sangat penting untuk AJAX (FullCalendar Drop) -->
     <meta name="csrf-token" content="{{ csrf_token() }}" />
@@ -17,11 +20,15 @@
 
 <body class="min-h-screen bg-gray-50 text-gray-800 antialiased">
     <nav
-        class="sticky top-0 z-40 border-b border-gray-200 bg-white/95 px-4 py-3 shadow-sm backdrop-blur print:hidden sm:px-6"
+        class="sticky top-0 z-40 border-b border-[#e2e8e1] bg-[#fbfcf8]/95 px-4 py-3 shadow-sm backdrop-blur print:hidden sm:px-6"
     >
         <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3">
-            <a href="/" class="text-xl font-bold tracking-tight text-emerald-800">
-                {{ config('app.name') }}
+            <a href="/" class="inline-flex items-center gap-3" aria-label="VELNUTRI beranda">
+                <img src="{{ asset('images/velnutri-mark.svg') }}" alt="" class="h-10 w-10" width="40" height="40">
+                <span class="flex flex-col leading-none">
+                    <span class="text-[1.18rem] font-bold tracking-[0.12em] text-[#173d35]">VELNUTRI</span>
+                    <span class="mt-1 text-[0.58rem] font-semibold tracking-[0.19em] text-[#8a988d]">SMART NUTRITION</span>
+                </span>
             </a>
             <button
                 type="button"
@@ -94,16 +101,16 @@
                             @if (request()->routeIs('shopping-list.*')) aria-current="page" @endif
                             >Shopping list</a
                         >
-                        <a
-                            href="{{ route('recipes.index') }}"
-                            @class ([
-                            'rounded-xl px-3 py-3 text-sm font-semibold transition-colors',
-                            'bg-emerald-50 text-emerald-800' => request()->routeIs('recipes.*'),
-                            'text-gray-600 hover:bg-gray-50 hover:text-emerald-700' => ! request()->routeIs('recipes.*'),
-                        ])
-                            @if (request()->routeIs('recipes.*')) aria-current="page" @endif
-                            >Recipes</a
-                        >
+                        @if(Auth::user()->role !== 'admin')
+                            <a href="{{ route('recipes.index') }}"
+                                @class([
+                                    'rounded-xl px-3 py-3 text-sm font-semibold transition-colors',
+                                    'bg-emerald-50 text-emerald-800' => request()->routeIs('recipes.*'),
+                                    'text-gray-600 hover:bg-gray-50 hover:text-emerald-700' => !request()->routeIs('recipes.*'),
+                                ])
+                                Recipes
+                            </a>
+                        @endif
                         <a
                             href="{{ route('membership.index') }}"
                             @class ([
@@ -143,8 +150,24 @@
                                 'text-gray-600 hover:bg-gray-50 hover:text-emerald-700' => ! request()->routeIs('admin.recipes.*'),
                             ])
                                 @if (request()->routeIs('admin.recipes.*')) aria-current="page" @endif
-                                >Recipes</a
+                                >Manage Recipes</a
                             >
+                            <a href="{{ route('admin.umkm.index') }}"
+                                @class([
+                                    'rounded-xl px-3 py-3 text-sm font-semibold transition-colors',
+
+                                    'bg-emerald-50 text-emerald-800'
+                                        => request()->routeIs('admin.umkm.*'),
+
+                                    'text-gray-600 hover:bg-gray-50 hover:text-emerald-700'
+                                        => !request()->routeIs('admin.umkm.*'),
+                                ])
+                                @if(request()->routeIs('admin.umkm.*'))
+                                    aria-current="page"
+                                @endif
+                            >
+                                Menu UMKM
+                            </a>
                             <a
                                 href="{{ route('admin.users.index') }}"
                                 @class ([
@@ -199,5 +222,9 @@
     <main class="mx-auto max-w-7xl p-4 sm:p-6">
         @yield ('content')
     </main>
+    <footer class="border-t border-[#e2e8e1] bg-white/70 px-4 py-6 text-center print:hidden">
+        <p class="text-xs font-semibold tracking-[0.16em] text-[#173d35]">VELNUTRI</p>
+        <p class="mt-1 text-xs text-gray-500">Nourish Better, Live Smarter.</p>
+    </footer>
 </body>
 </html>

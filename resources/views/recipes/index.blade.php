@@ -3,7 +3,7 @@
     <div class="mx-auto max-w-6xl space-y-7">
         <div class="flex flex-wrap items-end justify-between gap-4">
             <div>
-                <p class="text-sm font-semibold tracking-widest text-emerald-700">MEALWISE / RECIPE LIBRARY</p>
+                <p class="text-sm font-semibold tracking-widest text-emerald-700">VELNUTRI / RECIPE LIBRARY</p>
                 <h1 class="mt-2 text-3xl font-bold text-gray-900">Recipes for every kind of day</h1>
                 <p class="mt-1 text-sm text-gray-500">Browse complete recipes with measured ingredients, nutrition estimates, required equipment, and cooking steps.</p>
             </div>

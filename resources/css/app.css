@@ -10,10 +10,10 @@
 }
 
 :root {
-    --app-ink: #17231f;
+    --app-ink: #1c2d27;
     --app-muted: #718078;
-    --app-line: #dfe7e1;
-    --app-green: #1d6b50;
+    --app-line: #e2e8e1;
+    --app-green: #245b49;
 }
 
 html {
@@ -85,3 +85,16 @@ img {
         transition-duration: 0.01ms !important;
     }
 }
+
+
+/* VELNUTRI premium brand system */
+:root {
+    --velnutri-forest: #173d35;
+    --velnutri-green: #245b49;
+    --velnutri-sage: #dce8d5;
+    --velnutri-ivory: #f7f7f1;
+    --velnutri-gold: #b69a70;
+}
+body { background: var(--velnutri-ivory); color: #1c2d27; }
+::selection { background: #dce8d5; color: #173d35; }
+a, button, input, select, textarea { accent-color: var(--velnutri-green); }

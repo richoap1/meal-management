@@ -1,8 +1,8 @@
 <div align="center">
 
-# 🍽️ Mealwise
+# 🍽️ VELNUTRI
 
-Aplikasi web berbasis Laravel untuk mengelola dan mengatur manajemen makanan secara efisien, terstruktur, dan mudah digunakan.
+Personal Nutrition & VELNUTRI Platform — merencanakan makanan, memahami kebutuhan nutrisi, mengelola anggaran, dan menemukan toko bahan makanan.
 
 [![Laravel Version](https://img.shields.io/badge/Laravel-10.x%2F11.x-red.svg)](https://laravel.com)
 [![PHP Version](https://img.shields.io/badge/PHP-8.2%2B-blue.svg)](https://php.net)
@@ -13,7 +13,7 @@ Aplikasi web berbasis Laravel untuk mengelola dan mengatur manajemen makanan sec
 ---
 
 ## 📖 Tentang Proyek
-**Mealwise** adalah aplikasi manajemen makanan berbasis Laravel untuk merencanakan menu, mengatur jadwal makan, memantau nutrisi, dan menyiapkan daftar belanja mingguan dengan mudah.
+**VELNUTRI** adalah aplikasi manajemen makanan berbasis Laravel untuk merencanakan menu, mengatur jadwal makan, memantau nutrisi, dan menyiapkan daftar belanja mingguan dengan mudah.
 
 ---
 

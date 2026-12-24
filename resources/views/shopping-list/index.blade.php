@@ -4,7 +4,7 @@
     <div class="mx-auto max-w-5xl space-y-6">
         <div class="flex flex-wrap items-end justify-between gap-4 print:hidden">
             <div>
-                <p class="text-sm font-semibold tracking-widest text-emerald-700">MEALWISE / SHOPPING LIST</p>
+                <p class="text-sm font-semibold tracking-widest text-emerald-700">VELNUTRI / SHOPPING LIST</p>
                 <h1 class="mt-2 text-3xl font-bold text-gray-900">Your weekly shopping list</h1>
                 <p class="mt-1 text-sm text-gray-500">Ingredients from your saved meals, grouped by name.</p>
             </div>

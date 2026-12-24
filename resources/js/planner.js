@@ -1,3 +1,5 @@
+import { downloadPlanImage } from './plan-image.js';
+
 const csrfToken = document.querySelector('meta[name="csrf-token"]').content;
 const steps = ['profile', 'equipment', 'budget', 'results'];
 const state = {
@@ -8,6 +10,7 @@ const state = {
     umkmMessage: '',
     selectedMuscles: new Set(),
     highestStep: 0,
+    locationVersion: 0,
 };
 const $ = (id) => document.getElementById(id);
 const escapeHtml = (value) =>
@@ -103,56 +106,46 @@ function updateBudgetLabel() {
     $('budgetValue').textContent = Number.isFinite(budget) ? budget.toLocaleString('id-ID') : '0';
 }
 
-function setLocation(latitude, longitude, label) {
-    $('lat').value = latitude;
-    $('lng').value = longitude;
-    $('locationStatus').textContent = label;
-    $('locationStatus').classList.add('ready');
-}
-
-function useLiveLocation() {
-    clearError();
-    if (!navigator.geolocation) {
-        showError('Browser tidak mendukung lokasi langsung. Masukkan koordinat secara manual.');
-        return;
-    }
-    $('locateButton').disabled = true;
-    $('locateButton').textContent = 'Mencari lokasi...';
-    navigator.geolocation.getCurrentPosition(
-        (position) => {
-            setLocation(
-                position.coords.latitude.toFixed(6),
-                position.coords.longitude.toFixed(6),
-                'Lokasi siap',
-            );
-            $('locateButton').disabled = false;
-            $('locateButton').textContent = 'Perbarui lokasi';
-        },
-        () => {
-            showError(
-                'Akses lokasi ditolak. Izinkan lokasi di browser atau gunakan koordinat manual.',
-            );
-            $('locateButton').disabled = false;
-            $('locateButton').textContent = 'Coba lokasi lagi';
-        },
-        { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 },
+function invalidateStoreSelection() {
+    document.dispatchEvent(
+    new CustomEvent('velnutri:stores', {
+        detail: []
+    })
     );
+    state.locationVersion++;
+    state.selectedStore = null;
+    state.latestPlan = null;
+    state.highestStep = 0;
+    $('storesPanel').hidden = true;
+    $('storeList').replaceChildren();
+    document.querySelectorAll('.progress-step').forEach((button, index) => {
+        button.disabled = index > 0;
+        button.classList.remove('complete');
+    });
 }
 
 function renderStores(stores) {
+    document.dispatchEvent(
+        new CustomEvent('velnutri:stores', {
+            detail: stores
+        })
+    );
     $('storeCount').textContent = stores.length
-        ? `${stores.length} toko ditemukan di sekitar Anda`
-        : 'Tidak ada toko dalam radius 20 km';
+        ? `${stores.length} toko ditemukan dalam radius 40 km`
+        : 'Tidak ada toko terdaftar dalam radius 40 km';
     $('storeList').innerHTML = stores.length
         ? stores
               .map(
                   (store, index) => `
+        <div class="store-result">
         <button class="store-option ${
             index === 0 ? 'selected' : ''
         }" type="button" data-store-id="${escapeHtml(store.id)}">
             <span><b>${escapeHtml(store.name)}</b><small>${escapeHtml(store.address)}</small></span>
             <strong>${Number(store.distance).toFixed(1)} km</strong>
-        </button>`,
+        </button>
+        <a class="store-location-link" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(store.name + ', ' + store.address)}" target="_blank" rel="noopener noreferrer">Lihat di Google Maps ↗</a>
+        </div>`,
               )
               .join('')
         : '<p class="empty-state">Coba lokasi lain untuk menemukan toko terdekat.</p>';
@@ -173,6 +166,10 @@ function renderStores(stores) {
 
 async function findStores() {
     clearError();
+    if (!$('lat').value.trim() || !$('lng').value.trim()) {
+        showError('Pilih lokasi terlebih dahulu melalui peta interaktif atau GPS.');
+        return;
+    }
     const latitude = Number($('lat').value);
     const longitude = Number($('lng').value);
     if (
@@ -186,6 +183,8 @@ async function findStores() {
         showError('Masukkan koordinat latitude dan longitude yang valid.');
         return;
     }
+    invalidateStoreSelection();
+    const version = state.locationVersion;
     $('searchButton').disabled = true;
     $('searchButton').textContent = 'Mencari...';
     try {
@@ -194,12 +193,12 @@ async function findStores() {
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ latitude, longitude }),
         });
-        renderStores(result.data);
+        if (version === state.locationVersion) renderStores(result.data);
     } catch (error) {
-        showError(`Pencarian toko gagal: ${error.message}`);
+        if (version === state.locationVersion) showError(`Pencarian toko gagal: ${error.message}`);
     } finally {
         $('searchButton').disabled = false;
-        $('searchButton').textContent = 'Cari toko terdekat';
+        $('searchButton').textContent = 'Cari toko dalam radius 40 km';
     }
 }
 
@@ -224,8 +223,8 @@ function renderUmkmMenus(menus, targetId) {
                 )}</p>
                 <strong>
                     Rp ${Number(menu.price || 0).toLocaleString('id-ID')} ·
-                    ${Number(menu.calories || 0).toLocaleString('id-ID')} kcal
-                    ${menu.carbs === null ? '' : ` · ${Number(menu.carbs)} g karbo`}
+                    ${formatPlanNutrition(menu.calories, 'kcal')}
+                    ${menu.carbs == null ? '' : ` · ${formatPlanNutrition(menu.carbs, 'g')} karbo`}
                 </strong>
                 <details>
                     <summary>Lihat menu</summary>
@@ -261,6 +260,10 @@ async function loadUmkmMenus() {
         if ($('excludedFoods').value.trim()) {
             params.set('excluded_foods', $('excludedFoods').value.trim());
         }
+        params.set(
+            'nutrition_goal',
+            currentNutritionGoal()
+        );
         const result = await request(`meal-prep/umkm-menus?${params.toString()}`);
         state.umkmMenus = result.data;
         state.umkmMessage = result.message || '';
@@ -314,8 +317,25 @@ function toggleMuscle(muscle) {
     state.highestStep = Math.min(state.highestStep, 2);
 }
 
+function syncMuscleModel() {
+    const sexInput = document.getElementById('sex');
+    if (!sexInput) return;
+    const selectedSex = sexInput.value;
+    document
+        .querySelectorAll('[data-muscle-sex]')
+        .forEach(model => {
+            const isActive =
+                model.dataset.muscleSex === selectedSex;
+            model.hidden = !isActive;
+            model.classList.toggle('hidden', !isActive);
+        });
+}
+
 function openMuscleModal() {
-    $('muscleModal').hidden = false;
+    const modal = document.getElementById('muscleModal');
+    syncMuscleModel();
+    modal.hidden = false;
+    updateMuscleSelection();
     $('closeMuscleModal').focus();
 }
 
@@ -341,9 +361,11 @@ function validateProfile() {
 }
 
 function selectedEquipment() {
-    return [...document.querySelectorAll('input[name="equipment"]:checked')].map(
-        (input) => input.value,
-    );
+    return [
+        ...document.querySelectorAll(
+            'input[name="equipment"]:checked'
+        )
+    ].map((input) => input.value);
 }
 
 function hasCookingEquipment() {
@@ -352,34 +374,78 @@ function hasCookingEquipment() {
     );
 }
 
+function formatPlanNutrition(value, unit = '') {
+    if (
+        value === null || value === undefined ||
+        (typeof value === 'string' && value.trim() === '') ||
+        !['number', 'string'].includes(typeof value) ||
+        !Number.isFinite(Number(value)) || Number(value) < 0 ||
+        (unit === 'kcal' && Number(value) === 0)
+    ) {
+        return 'Belum dihitung';
+    }
+    return Number(value).toLocaleString('id-ID', {
+        maximumFractionDigits: 1,
+    }) + (unit ? ' ' + unit : '');
+}
+
+function mealNutritionLabel(detail) {
+    if (detail?.calories != null && Number(detail.calories) > 0) {
+        return [
+            'Estimasi 1 porsi',
+            formatPlanNutrition(detail.calories, 'kcal'),
+            formatPlanNutrition(detail.carbs, 'g') + ' karbo',
+            formatPlanNutrition(detail.protein, 'g') + ' protein',
+            formatPlanNutrition(detail.fat, 'g') + ' lemak',
+        ].join(' · ');
+    }
+
+    const ref = detail?.reference_nutrition;
+    if (ref?.calories != null && Number(ref.calories) > 0) {
+        return 'Referensi 100 g tiap bahan utama (bukan porsi): ' +
+            formatPlanNutrition(ref.calories, 'kcal') + ' · ' +
+            formatPlanNutrition(ref.carbs, 'g') + ' karbo · ' +
+            formatPlanNutrition(ref.protein, 'g') + ' protein · ' +
+            formatPlanNutrition(ref.fat, 'g') + ' lemak';
+    }
+    return 'Informasi gizi belum lengkap';
+}
+
+
 function renderPlan(result) {
+    const sportLabels = {
+        binaraga: 'Binaraga',
+        cycling: `Cycling`,
+        runner: `Runner`,
+        normal: `Aktivitas Normal`
+    };
     state.latestPlan = result;
+    $('planStoreName').textContent =
+    `Supermarket: ${result.store_name || 'Toko pilihan Anda'}`;
     $('totalCost').textContent = `Rp ${Number(result.total_cost).toLocaleString('id-ID')}`;
     $('remainingBudget').textContent = `Rp ${Number(result.remaining_budget).toLocaleString(
         'id-ID',
     )}`;
     $('dailyBudget').textContent = `Rp ${Number(result.daily_budget).toLocaleString('id-ID')}`;
     $('totalBudget').textContent = `Rp ${Number(result.total_budget).toLocaleString('id-ID')}`;
-    $('totalCalories').textContent = `${Number(result.daily_calories).toLocaleString(
-        'id-ID',
-    )} kcal`;
-    $('maxCarbs').textContent = `${Number(result.max_carbs_per_day).toLocaleString('id-ID')} g`;
-    const sportLabels = {
-        binaraga: 'Binaraga',
-        cycling: 'Cycling',
-        runner: 'Runner',
-        normal: 'Aktivitas normal',
-    };
+    $('totalCalories').textContent = formatPlanNutrition(result.daily_calories, 'kcal');
+    $('maxCarbs').textContent = formatPlanNutrition(result.carb_target ?? result.max_carbs_per_day, 'g');
+    if ($('actualCarbs')) {
+        $('actualCarbs').textContent = formatPlanNutrition(result.daily_carbs, 'g');
+    }
     const muscleDescription = result.muscle_groups.length
         ? ` · Fokus otot: ${result.muscle_groups.join(', ')}`
         : '';
     $('planType').textContent =
-        `${sportLabels[result.sport]} · ${
-            Object.keys(result.meal_plan).length
-        } hari · anggaran Rp ${Number(result.daily_budget).toLocaleString('id-ID')} per hari · ` +
-        `target ${Number(result.recommended_calories).toLocaleString('id-ID')} kcal dan ${Number(
-            result.protein_target,
-        ).toLocaleString('id-ID')} g protein / hari${muscleDescription}`;
+        `${sportLabels[result.sport] ?? 'Aktivitas normal'} · ` +
+        `${Object.keys(result.meal_plan ?? {}).length} hari · ` +
+        `Anggaran Rp ${Number(result.daily_budget).toLocaleString('id-ID')} per hari · ` +
+        `Target estimasi: ${formatPlanNutrition(result.recommended_calories, 'kcal')} · ` +
+        `${formatPlanNutrition(result.carb_target, 'g')} karbo · ` +
+        `${formatPlanNutrition(result.protein_target, 'g')} protein / hari` +
+        `${Array.isArray(result.muscle_groups) && result.muscle_groups.length
+            ? ' · Fokus otot: ' + result.muscle_groups.join(', ')
+            : ''}`;
     const assessment = result.bmi_assessment;
     const modeLabels = {
         balanced: 'menu seimbang',
@@ -396,8 +462,8 @@ function renderPlan(result) {
                   assessment.reference
               }`;
     $('bmiSummary').textContent = `${bmiDescription}. Resep otomatis: ${
-        modeLabels[result.nutrition_mode]
-    }. Hasil BMI hanya skrining umum, bukan diagnosis.`;
+        modeLabels[result.nutrition_mode] ?? 'menu seimbang'
+    }. Hasil BMI hanya skrining umum, bukan diagnosis. ${result.nutrition_message || ''}`;
     const equipmentLabels = {
         kompor: 'kompor & wajan',
         rice_cooker: 'rice cooker',
@@ -441,32 +507,36 @@ function renderPlan(result) {
                                     items.map(
                                         (item) => `
                                             <li class="product-item">
-                                                <img
-                                            ${item.image_url ? `src="${escapeHtml(item.image_url)}"` : 'hidden'}
-                                                    alt="${escapeHtml(item.name)}"
-                                                    loading="lazy"
-                                            onerror="this.hidden = true; this.nextElementSibling.hidden = false;"
-                                        >
-                                        <span
-                                            class="product-image-fallback"
-                                            role="img"
-                                            aria-label="${escapeHtml(item.name)}"
-                                            ${item.image_url ? 'hidden' : ''}
-                                        >${productIcon(category, item.name)}</span>
-                                        <span>
-                                                    <b>${escapeHtml(item.name)}</b>
-                                                    <small>
-                                                        ${escapeHtml(
-                                                            item.brand || 'Merek tidak dicantumkan',
-                                                        )} ·
-                                                        ${escapeHtml(item.package)} ·
+                                            <img
+                                                ${item.image_url
+                                                    ? `src="${escapeHtml(item.image_url)}"`
+                                                    : 'hidden'}
+                                                alt="${escapeHtml(item.name)}"
+                                                loading="lazy"
+                                                onerror="
+                                                    this.hidden = true;
+                                                    this.nextElementSibling.hidden = false;
+                                                "
+                                            >
+                                            <span
+                                                class="product-image-fallback"
+                                                ${item.image_url ? 'hidden' : ''}
+                                                aria-hidden="true"
+                                            >
+                                                ${escapeHtml(
+                                                    item.icon || productIcon(category, item.name)
+                                                )}
+                                            </span>
+                                            <span class="product-info">
+                                                <b>${escapeHtml(item.name)}</b>
+
+                                                <small>
+                                                   ${Number(item.purchased_packages || 1)} × ${escapeHtml(item.package)} ·
                                                         ${escapeHtml(category)} · Rp
-                                                        ${Number(item.price).toLocaleString(
-                                                            'id-ID',
-                                                        )}
-                                                    </small>
-                                                </span>
-                                            </li>
+                                                        ${(Number(item.price) * Number(item.purchased_packages || 1)).toLocaleString('id-ID')}
+                                                        (${Number(item.price).toLocaleString('id-ID')} / kemasan)
+                                            </strong>
+                                        </li>
                                         `,
                                     ),
                                 )
@@ -487,19 +557,19 @@ function renderPlan(result) {
                         : `<article class="recipe-card"><img src="${escapeHtml(
                               detail.image_url,
                           )}" alt="${escapeHtml(detail.recipe.title)}" loading="lazy"><div>
-                <span class="recipe-time">${escapeHtml(time)} · ${Number(
-                    detail.calories,
-                )} kcal · 1 porsi</span>
+                <span class="recipe-time">${escapeHtml(time)} · ${escapeHtml(mealNutritionLabel(detail))}</span>
                 <h4>${escapeHtml(detail.recipe.title)}</h4><p>${escapeHtml(
                     detail.menu.join(' · '),
                 )}</p>
-                <details><summary>Lihat resep</summary><p><b>Bahan (1 porsi):</b></p>
+                <details><summary>Lihat resep</summary><p><b>${detail.recipe.servings ? 'Bahan (1 porsi, berat mentah/kering):' : 'Bahan referensi (takaran belum dihitung):'}</b></p>
                     <ul class="recipe-ingredients">${detail.recipe.ingredients
                         .map(
                             (ingredient) =>
                                 `<li>${escapeHtml(ingredient.name)}: ${escapeHtml(
                                     ingredient.quantity,
-                                )}</li>`,
+                                )}
+                                ${ingredient.nutrition_per_100g ? `<small> · Ref. 100 g: ${escapeHtml(formatPlanNutrition(ingredient.nutrition_per_100g.kcal, 'kcal'))}</small>` : ''}
+                                </li>`,
                         )
                         .join('')}</ul>
                     <ol>${detail.recipe.steps
@@ -513,6 +583,38 @@ function renderPlan(result) {
         .join('');
     renderUmkmMenus(state.umkmMenus, 'resultUmkmList');
     advanceToStep('results');
+    const nutrition = result.nutrition_target;
+
+const formatNutrition = (value, unit) => {
+
+    if (value === null || value === undefined) {
+        return 'Belum dihitung';
+    }
+
+    return Number(value).toLocaleString('id-ID') + ' ' + unit;
+
+};
+
+
+const nutritionLabels = {
+    diet: 'Diet',
+    maintenance: 'Maintenance',
+    bulking: 'Bulking',
+    };
+    $('nutritionProgram').textContent =
+        nutritionLabels[nutrition.goal];
+    $('targetCalories').textContent =
+        formatNutrition(nutrition.calories, 'kcal');
+    $('targetCarbs').textContent =
+        formatNutrition(nutrition.carbs, 'g');
+    $('targetProtein').textContent =
+        formatNutrition(nutrition.protein, 'g');
+    $('targetFat').textContent =
+        formatNutrition(nutrition.fat, 'g');
+    $('nutritionFitStatus').textContent =
+        result.nutrition_matched
+            ? 'Kombinasi bahan mendekati estimasi target makronutrien. Kecukupan gizi keseluruhan tetap memerlukan penilaian lebih lanjut.'
+            : 'Menu merupakan inspirasi. Data nutrisi atau kombinasi bahan belum mencukupi untuk dinyatakan sesuai target.';
 }
 
 async function savePlanToCalendar() {
@@ -563,6 +665,62 @@ async function savePlanToCalendar() {
     }
 }
 
+function currentNutritionGoal() {
+    return document.querySelector(
+        'input[name="nutrition_goal"]:checked'
+    )?.value || 'maintenance';
+}
+
+function updateNutritionGoal() {
+
+    const age = Number($('age').value);
+    const isEligibleAge = age >= 20 && age <= 64;
+
+    document.querySelectorAll(
+        'input[name="nutrition_goal"]'
+    ).forEach(input => {
+
+        if (input.value !== 'maintenance') {
+            input.disabled = !isEligibleAge;
+
+            if (input.disabled && input.checked) {
+
+                document.querySelector(
+                    'input[name="nutrition_goal"][value="maintenance"]'
+                ).checked = true;
+
+            }
+        }
+
+    });
+
+    const goal = currentNutritionGoal();
+
+    const descriptions = {
+        diet: 'Program pengelolaan berat badan dengan penyesuaian energi.',
+
+        maintenance:
+            'Program untuk menjaga keseimbangan energi harian.',
+
+        bulking:
+            'Program dukungan peningkatan berat badan dan latihan.'
+    };
+
+    $('nutritionGoalHint').textContent = isEligibleAge
+        ? descriptions[goal]
+        : 'Menu seimbang tersedia tanpa target perubahan berat badan otomatis.';
+
+    $('goalReviewField').hidden =
+        goal === 'maintenance';
+
+    state.latestPlan = null;
+
+    state.highestStep = Math.min(
+        state.highestStep,
+        0
+    );
+}
+
 async function generatePlan() {
     clearError();
     const budget = Number($('budget').value);
@@ -589,6 +747,8 @@ async function generatePlan() {
     $('generateButton').textContent = 'Menyusun plan...';
     const body = {
         store_id: state.selectedStore,
+        latitude: Number($('lat').value),
+        longitude: Number($('lng').value),
         budget,
         is_subscribed: state.isSubscribed,
         sport: currentSport(),
@@ -601,6 +761,10 @@ async function generatePlan() {
         equipment: selectedEquipment(),
         start_date: $('startDate').value,
         end_date: $('endDate').value,
+        nutrition_goal: currentNutritionGoal(),
+        activity_level: $('activityLevel').value,
+        nutrition_confirmed: $('nutritionConfirmed').checked,
+        goal_reviewed: $('goalReviewed').checked,
     };
     try {
         renderPlan(
@@ -660,6 +824,7 @@ document.querySelectorAll('[data-muscle], [data-muscle-choice]').forEach((choice
     }
 });
 $('openMuscleModal').addEventListener('click', openMuscleModal);
+$('sex').addEventListener('change', syncMuscleModel); syncMuscleModel();
 $('closeMuscleModal').addEventListener('click', closeMuscleModal);
 $('saveMuscles').addEventListener('click', closeMuscleModal);
 $('muscleModal').addEventListener('click', (event) => {
@@ -677,7 +842,10 @@ $('budget').addEventListener('input', () => {
     state.latestPlan = null;
     state.highestStep = Math.min(state.highestStep, 2);
 });
-$('locateButton').addEventListener('click', useLiveLocation);
+$('lat').addEventListener('change', () => {
+    clearError();
+    invalidateStoreSelection();
+});
 $('searchButton').addEventListener('click', findStores);
 $('generateButton').addEventListener('click', generatePlan);
 $('membershipButton').addEventListener('click', () => {
@@ -733,3 +901,55 @@ request('membership')
         $('endDateField').hidden = !state.isSubscribed;
     })
     .catch((error) => showError(`Status membership gagal dimuat: ${error.message}`));
+
+    $('downloadPlanImageButton').addEventListener(
+    'click',
+    async function () {
+        if (!state.latestPlan) {
+            showError('Generate meal plan terlebih dahulu.');
+            return;
+        }
+        this.disabled = true;
+        const originalText = this.textContent;
+        this.textContent = 'Membuat gambar...';
+        try {
+            await downloadPlanImage(state.latestPlan);
+        } catch (error) {
+            showError(
+                `Gagal membuat gambar: ${error.message}`
+            );
+        } finally {
+            this.disabled = false;
+            this.textContent = originalText;
+        }
+    }
+);
+
+document.querySelectorAll(
+    'input[name="nutrition_goal"]')
+    .forEach(input => {
+        input.addEventListener('change', () => {
+            updateNutritionGoal();
+            loadUmkmMenus();
+        });
+
+    });
+
+    $('age').addEventListener(
+        'change',
+        updateNutritionGoal
+    );
+        [
+            'activityLevel',
+            'nutritionConfirmed',
+            'goalReviewed'
+        ].forEach(id => {
+    $(id).addEventListener('change', () => {
+        state.latestPlan = null;
+        state.highestStep = Math.min(
+            state.highestStep,
+            0
+        );
+    });
+});
+updateNutritionGoal();

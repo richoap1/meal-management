@@ -40,12 +40,11 @@
                             <tr>
                                 <td class="flex items-center gap-3 px-5 py-3">
                                     @php
-                                        $productIcon = match ($product->category) {
-                                            'Karbohidrat' => '🍚',
-                                            'Protein' => '🥚',
-                                            'Sayuran' => '🥬',
-                                            default => '🛒',
-                                        };
+                                        $productIcon = \App\Services\ProductIcon::for(
+                                            $product->product_name,
+                                            $product->category,
+                                            $product->subcategory
+                                        );
                                     @endphp
                                     <div
                                         class="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-emerald-50 text-2xl"

@@ -127,6 +127,13 @@ class AdminStoreController extends Controller
             'category' => ['required', 'in:Karbohidrat,Protein,Sayuran,Lainnya'],
             'is_available' => ['nullable', 'boolean'],
             'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'nutrition_profile' =>['nullable', 'array:kcal,carbs,protein,fat,package_g,source'],
+            'nutrition_profile.kcal' =>['nullable', 'numeric', 'between:0,900'],
+            'nutrition_profile.carbs' =>['nullable', 'numeric', 'between:0,100'],
+            'nutrition_profile.protein' =>['nullable', 'numeric', 'between:0,100'],
+            'nutrition_profile.fat' =>['nullable', 'numeric', 'between:0,100'],
+            'nutrition_profile.package_g' =>['nullable', 'numeric', 'min:1', 'max:50000'],
+            'nutrition_profile.source' =>['nullable', 'string', 'max:255'],
         ]) + ['is_available' => $request->boolean('is_available')];
     }
 }

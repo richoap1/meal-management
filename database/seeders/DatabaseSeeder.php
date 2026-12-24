@@ -30,28 +30,28 @@ class DatabaseSeeder extends Seeder
         ]);
         $stores = [
             [
-                'name' => 'Superindo Pahlawan (Pusat)',
-                'address' => 'Jl. Pahlawan No. 43, Alun-alun Contong, Surabaya',
-                'latitude' => -7.265556,
-                'longitude' => 112.738333,
+                'name' => 'Super Indo Delta Plaza',
+                'address' => 'Plaza Surabaya, Jl. Pemuda No.31-34, Embong Kaliasin, Kec. Genteng, Surabaya, Jawa Timur 60271',
+                'latitude' => -7.264848,
+                'longitude' => 112.748505,
             ],
             [
-                'name' => 'Hokky Supermarket Graha Family (Barat)',
-                'address' => 'Kawasan Graha Family, Pradahkalikendal, Dukuhpakis, Surabaya',
-                'latitude' => -7.288231,
-                'longitude' => 112.677519,
+                'name' => 'Hokky Graha Famili',
+                'address' => 'Pradahkalikendal, Kec. Dukuhpakis, Surabaya, Jawa Timur 60226',
+                'latitude' => -7.293256,
+                'longitude' => 112.677527,
             ],
             [
-                'name' => 'Transmart rungkut (Timur)',
-                'address' => 'Jl. Raya Kalirungkut No.23-25, Kali Rungkut, Surabaya',
-                'latitude' => -7.319545,
-                'longitude' => 112.768875,
+                'name' => 'Transmart Rungkut Surabaya',
+                'address' => 'Jl. Raya Kalirungkut No.25, Kali Rungkut, Kec. Rungkut, Surabaya, Jawa Timur 60293',
+                'latitude' => -7.32073,
+                'longitude' => 112.77072,
             ],
             [
-                'name' => 'Papaya Fresh Market Margorejo (Selatan)',
-                'address' => 'Jl. Raya Margerejo Indah No. 60-68, Margorejo, Surabaya',
-                'latitude' => -7.315278,
-                'longitude' => 112.738611,
+                'name' => 'Papaya Fresh Gallery Margorejo',
+                'address' => 'Jl. Margorejo Indah Blok A No.146, Margorejo, Kec. Wonocolo, Surabaya, Jawa Timur 60238',
+                'latitude' => -7.318565,
+                'longitude' => 112.740518,
             ],
         ];
 
@@ -67,13 +67,15 @@ class DatabaseSeeder extends Seeder
             $store = Store::updateOrCreate(['name' => $storeData['name']], $storeData);
             $this->seedProducts($store, $catalog, $categoryResolver);
         }
+        $this->call(StoreCatalogSeeder::class);
+        $this->call(RecipeAssetsSeeder::class);
     }
 
     private function seedProducts(Store $store, array $catalog, PlannerProductCategory $categoryResolver): void
     {
         $storeName = mb_strtolower($store->name);
         $storeKey = match (true) {
-            str_contains($storeName, 'superindo') => 'super_indo',
+            str_contains($storeName, 'superindo') || str_contains($storeName, 'super indo') => 'super_indo',
             str_contains($storeName, 'hokky') => 'hokky',
             str_contains($storeName, 'transmart') => 'transmart',
             str_contains($storeName, 'papaya') => 'papaya',

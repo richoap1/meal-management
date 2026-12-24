@@ -93,6 +93,53 @@
                     ></label>
                 </div>
                 <label class="block text-sm font-semibold text-gray-700"
+                    <div class="rounded-xl border bg-emerald-50 p-4">
+                    <h3 class="font-bold text-emerald-900">
+                        Informasi Nutrisi
+                    </h3>
+                    <p class="mt-1 text-xs text-gray-600">
+                        Nilai nutrisi per 100 gram bahan sebagaimana
+                        dijual. Gunakan informasi label atau tabel
+                        komposisi pangan yang sesuai.
+                    </p>
+                    <div class="mt-4 grid gap-4 sm:grid-cols-2">
+                        @foreach ([
+                            'kcal' => 'Energi (kcal)',
+                            'carbs' => 'Karbohidrat (g)',
+                            'protein' => 'Protein (g)',
+                            'fat' => 'Lemak (g)',
+                            'package_g' => 'Berat bersih bagian yang dapat dimakan per kemasan (g)',
+                        ] as $key => $label)
+                            <label class="text-sm font-semibold">
+                                {{ $label }}
+                                <input
+                                    type="number"
+                                    step="0.01"
+                                    min="{{ $key === 'package_g' ? 1 : 0 }}"
+                                    name="nutrition_profile[{{ $key }}]"
+                                    value="{{ old(
+                                        'nutrition_profile.' . $key,
+                                        $product->nutrition_profile[$key] ?? ''
+                                    ) }}"
+                                    class="mt-2 w-full rounded-lg border px-3 py-2"
+                                >
+                            </label>
+                        @endforeach
+                    </div>
+                    <label class="mt-4 block text-sm font-semibold">
+                        Sumber data nutrisi
+                        <input
+                            type="text"
+                            name="nutrition_profile[source]"
+                            value="{{ old(
+                                'nutrition_profile.source',
+                                $product->nutrition_profile['source'] ?? ''
+                            ) }}"
+                            placeholder="Label produk atau referensi komposisi pangan"
+                            class="mt-2 w-full rounded-lg border px-3 py-2"
+                        >
+                    </label>
+                </div>
                     >Product image<input
                         name="image"
                         type="file"

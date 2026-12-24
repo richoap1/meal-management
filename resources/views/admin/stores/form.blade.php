@@ -20,19 +20,35 @@
                     @method ('PUT')
                 @endif
 
-                @foreach ([['name', 'Store name', 'text'], ['address', 'Address', 'text'], ['latitude', 'Latitude', 'number'], ['longitude', 'Longitude', 'number']] as [$field, $label, $type])
+                @foreach ([
+                        ['name', 'Nama Toko', 'text'],
+                        ['address', 'Alamat Toko', 'text']
+                    ] as [$field, $label, $type])
                     <label class="block text-sm font-semibold text-gray-700">
                         {{ $label }}
                         <input
-                            name="{{ $field }}"
-                            type="{{ $type }}"
-                            step="any"
-                            value="{{ old($field, $store->$field) }}"
-                            required
-                            class="mt-2 w-full rounded-lg border border-gray-300 px-3 py-2.5 font-normal focus:border-emerald-600 focus:ring-emerald-600"
-                        />
-                        @error ($field)
-                            <span class="mt-1 block text-xs text-red-600">{{ $message }}</span>
+                            type="hidden"
+                            id="storeLatitude"
+                            name="latitude"
+                            value="{{ old('latitude', $store->latitude) }}"
+                        >
+                        <input
+                            type="hidden"
+                            id="storeLongitude"
+                            name="longitude"
+                            value="{{ old('longitude', $store->longitude) }}"
+                        >
+                        @include('partials.location-picker', [
+                            'latId' => 'storeLatitude',
+                            'lngId' => 'storeLongitude',
+                            'allowGps' => true
+                        ])
+                        @error('latitude')
+                            <p class="text-sm text-red-600">{{ $message }}</p>
+                        @enderror
+
+                        @error('longitude')
+                            <p class="text-sm text-red-600">{{ $message }}</p>
                         @enderror
                     </label>
                 @endforeach

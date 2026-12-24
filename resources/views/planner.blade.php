@@ -40,47 +40,80 @@
                 </div>
             </div>
 
-            <fieldset class="sport-options">
+            @php
+            $sportPrograms = [
+                [
+                    'value' => 'binaraga',
+                    'title' => 'Binaraga',
+                    'description' => 'Program untuk latihan beban dan pembentukan otot.',
+                    'x' => '0%',
+                    'y' => '0%',
+                ],
+                [
+                    'value' => 'cycling',
+                    'title' => 'Cycling',
+                    'description' => 'Program untuk mendukung aktivitas bersepeda.',
+                    'x' => '100%',
+                    'y' => '0%',
+                ],
+                [
+                    'value' => 'runner',
+                    'title' => 'Runner',
+                    'description' => 'Program untuk aktivitas lari dan pemulihan.',
+                    'x' => '0%',
+                    'y' => '100%',
+                ],
+                [
+                    'value' => 'normal',
+                    'title' => 'Aktivitas normal',
+                    'description' => 'Perencanaan makanan untuk aktivitas sehari-hari.',
+                    'x' => '100%',
+                     'y' => '100%',
+                ],
+            ];
+            @endphp
+            <fieldset
+                class="sport-3d-fieldset"
+                style="--sport-sprite: url('{{ asset('images/activity-3d.png') }}');"
+            >
                 <legend>Pilih olahraga atau program makan</legend>
-                <label class="sport-option"
-                    ><input type="radio" name="sport" value="binaraga" checked /><span
-                        class="sport-icon"
-                        aria-hidden="true"
-                        >🏋</span
-                    ><span
-                        ><b>Binaraga</b
-                        ><small>Dukungan energi dan protein untuk latihan beban.</small></span
-                    ></label
-                >
-                <label class="sport-option"
-                    ><input type="radio" name="sport" value="cycling" /><span
-                        class="sport-icon"
-                        aria-hidden="true"
-                        >🚴</span
-                    ><span
-                        ><b>Cycling</b
-                        ><small>Fokus karbohidrat untuk aktivitas bersepeda.</small></span
-                    ></label
-                >
-                <label class="sport-option"
-                    ><input type="radio" name="sport" value="runner" /><span
-                        class="sport-icon"
-                        aria-hidden="true"
-                        >🏃</span
-                    ><span
-                        ><b>Runner</b><small>Energi seimbang untuk lari dan pemulihan.</small></span
-                    ></label
-                >
-                <label class="sport-option"
-                    ><input type="radio" name="sport" value="normal" /><span
-                        class="sport-icon"
-                        aria-hidden="true"
-                        >🌿</span
-                    ><span
-                        ><b>Aktivitas normal</b
-                        ><small>Tidak mengikuti olahraga atau program makan khusus.</small></span
-                    ></label
-                >
+                <div class="sport-3d-grid">
+                    @foreach ($sportPrograms as $program)
+                        <label class="sport-3d-card">
+                            <input
+                                type="radio"
+                                name="sport"
+                                value="{{ $program['value'] }}"
+                                class="sport-3d-input"
+                                @checked($program['value'] === 'binaraga')
+                            >
+                            <span
+                                class="sport-3d-indicator"
+                                aria-hidden="true"
+                            >
+                                ✓
+                            </span>
+                            <div class="sport-3d-visual">
+                                <span
+                                    class="sport-3d-image"
+                                    style="
+                                        --sprite-x: {{ $program['x'] }};
+                                        --sprite-y: {{ $program['y'] }};
+                                    "
+                                    aria-hidden="true"
+                                ></span>
+                            </div>
+                            <div class="sport-3d-content">
+                                <strong class="sport-3d-name">
+                                    {{ $program['title'] }}
+                                </strong>
+                                <span class="sport-3d-description">
+                                    {{ $program['description'] }}
+                                </span>
+                            </div>
+                        </label>
+                    @endforeach
+                </div>
             </fieldset>
 
             <div id="musclePicker" class="muscle-picker" hidden>
@@ -132,6 +165,82 @@
                         required
                 /></label>
             </div>
+            <fieldset class="nutrition-goal-card">
+            <legend>Tujuan program nutrisi</legend>
+            <div class="nutrition-goal-grid">
+                <label class="nutrition-option">
+                    <input type="radio"
+                        name="nutrition_goal"
+                        value="diet">
+                    <span class="nutrition-icon">⚖️</span>
+                    <strong>Diet</strong>
+                    <small>
+                        Program pengelolaan berat badan.
+                    </small>
+                </label>
+                <label class="nutrition-option">
+                    <input type="radio"
+                        name="nutrition_goal"
+                        value="maintenance"
+                        checked>
+                    <span class="nutrition-icon">🌿</span>
+                    <strong>Maintenance</strong>
+                    <small>
+                        Mempertahankan keseimbangan energi.
+                    </small>
+                </label>
+                <label class="nutrition-option">
+                    <input type="radio"
+                        name="nutrition_goal"
+                        value="bulking">
+                    <span class="nutrition-icon">💪</span>
+                    <strong>Bulking</strong>
+                    <small>
+                        Mendukung kenaikan berat badan.
+                    </small>
+                </label>
+            </div>
+            <label class="planner-field">
+                Tingkat aktivitas harian
+                <select id="activityLevel">
+                    <option value="sedentary">
+                        Sangat ringan
+                    </option>
+                    <option value="light">
+                        Ringan
+                    </option>
+                    <option value="moderate" selected>
+                        Sedang
+                    </option>
+                    <option value="active">
+                        Aktif
+                    </option>
+                </select>
+            </label>
+            <label class="nutrition-confirmation">
+                <input type="checkbox"
+                    id="nutritionConfirmed">
+                <span>
+                    Saya berusia 20–64 tahun, tidak sedang hamil
+                    atau menyusui, dan tidak memiliki kondisi
+                    kesehatan atau riwayat gangguan makan yang
+                    memerlukan pengaturan gizi khusus.
+                </span>
+            </label>
+            <label class="nutrition-confirmation"
+                id="goalReviewField"
+                hidden>
+                <input type="checkbox"
+                    id="goalReviewed">
+                <span>
+                    Saya telah berkonsultasi dengan ahli gizi
+                    mengenai tujuan perubahan berat badan ini.
+                </span>
+            </label>
+            <p id="nutritionGoalHint" class="field-hint">
+                Pilih program yang sesuai dengan kebutuhan Anda.
+            </p>
+        </fieldset>
             <label class="planner-field"
                 >Makanan atau bahan yang tidak bisa dikonsumsi
                 <textarea
@@ -163,30 +272,21 @@
                         <p>Pilih toko untuk daftar belanja plan Anda.</p>
                     </div>
                 </div>
-                <div class="location-actions">
-                    <button id="locateButton" class="planner-button primary" type="button">
-                        Gunakan lokasi saat ini</button
-                    ><span id="locationStatus" class="location-status">Lokasi belum diatur</span>
-                </div>
-                <!-- prettier-ignore -->
                 <p class="field-hint">
-                    Produk mengikuti katalog referensi workbook. Variasi merek dan harga di luar
-                    toko sumber adalah simulasi pembanding; harga promo dan ketersediaan dapat
-                    berubah. Verifikasi ke cabang sebelum belanja.
+                    Tentukan lokasi melalui peta interaktif, GPS,
+                    atau koordinat Google Maps untuk menemukan supermarket
+                    dalam radius maksimal 40 KM dari lokasi Anda.
                 </p>
-                <div class="coordinates">
-                    <label
-                        >Latitude<input
-                            id="lat"
-                            type="number"
-                            step="any"
-                            value="-7.282356" /></label
-                    ><label
-                        >Longitude<input id="lng" type="number" step="any" value="112.794925"
-                    /></label>
-                </div>
+                <input id="lat" type="hidden" value="">
+                <input id="lng" type="hidden" value="">
+                @include('partials.location-picker', [
+                    'latId' => 'lat',
+                    'lngId' => 'lng',
+                    'allowGps' => true
+                ])
+                <p class="field-hint">Produk dan harga merupakan katalog referensi. Harga dan ketersediaan aktual tidak terhubung langsung dengan toko; konfirmasi ke cabang sebelum belanja.</p>
                 <button id="searchButton" class="planner-button secondary" type="button">
-                    Cari toko terdekat
+                    Cari toko dalam radius 40 km
                 </button>
                 <div id="storesPanel" class="stores-panel" hidden>
                     <p id="storeCount" class="panel-hint">Toko di sekitar Anda</p>
@@ -224,53 +324,59 @@
                 </div>
             </div>
             <fieldset class="equipment-options">
-                <legend>Alat masak</legend>
-                <label class="equipment-option"
-                    ><input type="checkbox" name="equipment" value="kompor" /><span
-                        >Kompor & wajan</span
-                    ></label
+                @php
+                $equipmentGroups = [
+                    'Alat masak' => [
+                        ['kompor', 'Kompor & wajan', '0%', '0%'],
+                        ['rice_cooker', 'Rice cooker', '50%', '0%'],
+                        ['oven', 'Oven', '100%', '0%'],
+                        ['air_fryer', 'Air fryer', '0%', '50%'],
+                        ['steamer', 'Kukusan', '50%', '50%'],
+                        ['blender', 'Blender', '100%', '50%'],
+                    ],
+
+                    'Kitchen set & perlengkapan' => [
+                        ['knife', 'Pisau & talenan', '0%', '100%'],
+                        ['measuring_tools', 'Gelas ukur / timbangan', '50%', '100%'],
+                        ['food_storage', 'Wadah penyimpanan makanan', '100%', '100%'],
+                    ],
+                ];
+            @endphp
+            @foreach ($equipmentGroups as $legend => $items)
+                <fieldset
+                    class="equipment-visual-fieldset"
+                    style="--equipment-sprite: url('{{ asset('images/equipment-3d.png') }}');"
                 >
-                <label class="equipment-option"
-                    ><input type="checkbox" name="equipment" value="rice_cooker" /><span
-                        >Rice cooker</span
-                    ></label
-                >
-                <label class="equipment-option"
-                    ><input type="checkbox" name="equipment" value="oven" /><span>Oven</span></label
-                >
-                <label class="equipment-option"
-                    ><input type="checkbox" name="equipment" value="air_fryer" /><span
-                        >Air fryer</span
-                    ></label
-                >
-                <label class="equipment-option"
-                    ><input type="checkbox" name="equipment" value="steamer" /><span
-                        >Kukusan</span
-                    ></label
-                >
-                <label class="equipment-option"
-                    ><input type="checkbox" name="equipment" value="blender" /><span
-                        >Blender</span
-                    ></label
-                >
-            </fieldset>
-            <fieldset class="equipment-options kitchen-tools">
-                <legend>Kitchen set & perlengkapan</legend>
-                <label class="equipment-option"
-                    ><input type="checkbox" name="equipment" value="knife" /><span
-                        >Pisau & talenan</span
-                    ></label
-                >
-                <label class="equipment-option"
-                    ><input type="checkbox" name="equipment" value="measuring_tools" /><span
-                        >Gelas ukur / timbangan</span
-                    ></label
-                >
-                <label class="equipment-option"
-                    ><input type="checkbox" name="equipment" value="food_storage" /><span
-                        >Wadah penyimpanan makanan</span
-                    ></label
-                >
+                    <legend>{{ $legend }}</legend>
+                    <div class="equipment-visual-grid">
+                        @foreach ($items as [$value, $label, $x, $y])
+                            <label class="equipment-visual-card">
+                                <input
+                                    type="checkbox"
+                                    name="equipment"
+                                    value="{{ $value }}"
+                                    class="equipment-visual-input"
+                                >
+                                <span
+                                    class="equipment-visual-check"
+                                    aria-hidden="true"
+                                >
+                                    ✓
+                                </span>
+                                <span
+                                    class="equipment-visual-image"
+                                    style="--sprite-x: {{ $x }}; --sprite-y: {{ $y }};"
+                                    aria-hidden="true"
+                                ></span>
+
+                                <span class="equipment-visual-name">
+                                    {{ $label }}
+                                </span>
+                            </label>
+                        @endforeach
+                    </div>
+                </fieldset>
+            @endforeach
             </fieldset>
             <p class="field-hint">Pilih minimal satu peralatan. Bahan dan langkah resep akan menyesuaikan pilihan Anda.</p>
             <div class="wizard-actions">
@@ -346,7 +452,7 @@
                     ><strong id="remainingBudget">Rp 0</strong>
                 </div>
                 <div>
-                    <small>Kalori plan / hari</small><strong id="totalCalories">0 kcal</strong>
+                    <small>Kalori plan / hari</small><strong id="totalCalories">Belum dihitung</strong>
                 </div>
                 <div>
                     <small>Target karbohidrat / hari</small
@@ -354,9 +460,27 @@
                 </div>
             </div>
             <p id="equipmentSummary" class="field-hint"></p>
-            <button id="saveCalendarButton" class="planner-button primary" type="button">
-                Simpan plan ke kalender
-            </button>
+            <div class="plan-export-actions">
+                <button
+                    id="saveCalendarButton"
+                    class="planner-button primary"
+                    type="button"
+                >
+                    Simpan plan ke kalender
+                </button>
+                <button
+                    id="downloadPlanImageButton"
+                    class="planner-button secondary"
+                    type="button"
+                >
+                    📥 Download Meal Plan
+                </button>
+            </div>
+            <p class="field-hint" id="planStoreName"></p>
+            <p class="field-hint">
+                Harga adalah estimasi per kemasan.
+                Konfirmasi harga dan stok langsung ke toko.
+            </p>
             <div class="plan-columns">
                 <div>
                     <h3>Daftar belanja</h3>
@@ -379,6 +503,29 @@
                     Buat plan baru
                 </button>
             </div>
+            <div class="plan-summary">
+                <div>
+                    <small>Program nutrisi</small>
+                    <strong id="nutritionProgram">-</strong>
+                </div>
+                <div>
+                    <small>Target kalori / hari</small>
+                    <strong id="targetCalories">-</strong>
+                </div>
+                <div>
+                    <small>Target karbohidrat</small>
+                    <strong id="targetCarbs">-</strong>
+                </div>
+                <div>
+                    <small>Target protein</small>
+                    <strong id="targetProtein">-</strong>
+                </div>
+                <div>
+                    <small>Target lemak</small>
+                    <strong id="targetFat">-</strong>
+                </div>
+            </div>
+            <p id="nutritionFitStatus" class="field-hint"></p>
         </section>
     </div>
 
@@ -396,111 +543,227 @@
             <h2 id="muscleDialogTitle">Pilih area otot target</h2>
             <p>Pilih satu atau beberapa bagian pada ilustrasi.</p>
             <div class="muscle-map-layout">
-                <svg
-                    class="muscle-map"
-                    viewBox="0 0 500 360"
-                    role="img"
-                    aria-label="Ilustrasi tampak depan dan belakang untuk memilih area otot"
+                @php
+                $muscleRegions = [
+                    // Tampak depan - Dada
+                    [
+                        'Dada',
+                        '16% 19%, 19% 17.5%, 24.8% 18%, 30.5% 17.5%, 34% 20%, 34% 24%, 30% 26.5%, 25% 25%, 20% 26.5%, 16% 24%'
+                    ],
+                    // Tampak depan - Bahu kiri
+                    [
+                        'Bahu',
+                        '10.5% 20%, 12% 17.5%, 16.5% 16.8%, 18% 18.5%, 16% 21.5%, 14% 24%, 10.8% 24.5%'
+                    ],
+                    // Tampak depan - Bahu kanan
+                    [
+                        'Bahu',
+                        '32% 18.5%, 33.5% 16.8%, 37.5% 17.8%, 39.3% 21%, 39.2% 24.5%, 36% 24%, 34% 21.5%'
+                    ],
+                    // Tampak depan - Lengan kiri
+                    [
+                        'Lengan',
+                        '11% 24%, 15% 24%, 16% 27%, 13.5% 33%, 12% 38%, 8.5% 45%, 5% 46%, 6% 38%, 8% 32%'
+                    ],
+                    // Tampak depan - Lengan kanan
+                    [
+                        'Lengan',
+                        '35% 24%, 39% 24%, 41% 32%, 43% 38%, 45% 46%, 41.5% 46%, 38% 39%, 36% 33%, 34% 27%'
+                    ],
+                    // Tampak depan - Perut
+                    [
+                        'Perut',
+                        '16.5% 26.5%, 21% 27%, 25% 25.5%, 29% 27%, 33.5% 26.5%, 32.5% 33%, 33% 40.7%, 25% 41.5%, 17% 40.7%, 17.5% 33%'
+                    ],
+                    // Tampak depan - Kaki kiri
+                    [
+                        'Kaki',
+                        '14% 55%, 24% 55%, 23% 60%, 21.5% 66%, 20.2% 74%, 17.5% 82%, 17% 90%, 13% 90%, 12% 81%, 12% 73%, 14.5% 66%'
+                    ],
+                    // Tampak depan - Kaki kanan
+                    [
+                        'Kaki',
+                        '26% 55%, 36% 55%, 35.8% 62%, 35% 67%, 37.5% 74%, 37% 82%, 37% 90%, 33% 90%, 32% 82%, 29.5% 74%, 29.5% 66%'
+                    ],
+                    // Tampak belakang - Bahu kiri
+                    [
+                        'Bahu',
+                        '60.5% 20%, 62% 17.5%, 66.5% 16.8%, 68% 19%, 66% 22%, 63% 24.5%, 60.5% 24%'
+                    ],
+                    // Tampak belakang - Bahu kanan
+                    [
+                        'Bahu',
+                        '82% 19%, 83.5% 16.8%, 88% 18%, 89.5% 21%, 89.5% 24%, 86.5% 24.5%, 84% 22%'
+                    ],
+                    // Tampak belakang - Punggung
+                    [
+                        'Punggung',
+                        '66.5% 20%, 70% 17%, 75% 17.5%, 80% 17%, 83.5% 20%, 84% 27%, 82.5% 34%, 83% 39%, 75% 39.5%, 67% 39%, 67.5% 34%, 66% 27%'
+                    ],
+                    // Tampak belakang - Lengan kiri
+                    [
+                        'Lengan',
+                        '60.5% 24%, 64% 23.5%, 66% 27%, 64% 33%, 61.5% 39%, 58.5% 45.5%, 55% 46%, 56% 39%, 57% 33%'
+                    ],
+                    // Tampak belakang - Lengan kanan
+                    [
+                        'Lengan',
+                        '84% 27%, 86% 23.5%, 89.5% 24%, 92% 33%, 94% 39%, 95% 46%, 91.5% 45.5%, 88.5% 39%, 86% 33%'
+                    ],
+                    // Tampak belakang - Glutes
+                    [
+                        'Glutes',
+                        '66.5% 40%, 75% 39.5%, 83.5% 40%, 85% 45%, 85.8% 52%, 80% 54%, 75% 51.5%, 70% 54%, 64.2% 52%, 65% 45%'
+                    ],
+                    // Tampak belakang - Kaki kiri
+                    [
+                        'Kaki',
+                        '64% 55%, 74.5% 55%, 73% 61%, 70.5% 68%, 70% 76%, 67.5% 84%, 67% 90%, 63% 90%, 62% 82%, 62% 74%, 64.5% 67%'
+                    ],
+                    // Tampak belakang - Kaki kanan
+                    [
+                        'Kaki',
+                        '75.5% 55%, 86% 55%, 86% 63%, 85.5% 68%, 88% 75%, 87% 82%, 87% 90%, 83% 90%, 82% 82%, 79.5% 75%, 78.5% 67%'
+                    ],
+                ];
+            @endphp
+            <div class="muscle-3d-viewer" data-muscle-sex="male" hidden>
+                <div class="muscle-3d-stage">
+                    <img
+                        src="{{ asset('images/muscle-3d.png') }}"
+                        alt="Anatomi otot tubuh tampak depan dan belakang"
+                        class="muscle-3d-image"
+                        draggable="false"
+                    >
+                    @foreach ($muscleRegions as [$muscle, $shape])
+                        <button
+                            type="button"
+                            class="muscle-3d-hotspot"
+                            data-muscle="{{ $muscle }}"
+                            aria-label="Pilih otot {{ $muscle }}"
+                            aria-pressed="false"
+                            title="{{ $muscle }}"
+                            tabindex="-1"
+                            style="--muscle-shape: polygon({{ $shape }});"
+                        ></button>
+                    @endforeach
+                </div>
+                <div class="muscle-3d-labels">
+                    <span>TAMPAK DEPAN</span>
+                    <span>TAMPAK BELAKANG</span>
+                </div>
+            </div>
+            @php
+            $femaleMuscleRegions = [
+                // Dada - tampak depan
+                [
+                    'Dada',
+                    '19.5% 18.7%, 22% 20.7%, 25.6% 22.1%, 29.4% 20.6%, 31.9% 18.7%, 33.6% 23%, 33.5% 27.8%, 30.8% 29%, 25.7% 28.3%, 20.6% 29%, 18% 27.3%, 18% 23.4%'
+                ],
+                // Bahu kiri
+                [
+                    'Bahu',
+                    '13.6% 20%, 15% 17.5%, 19% 16.8%, 20% 19%, 18.5% 23%, 15% 24.5%, 13.6% 23%'
+                ],
+                // Bahu kanan
+                [
+                    'Bahu',
+                    '31.5% 17.2%, 35% 16.8%, 37.3% 19.5%, 38% 23%, 35.5% 24.5%, 33.5% 22%'
+                ],
+                // Lengan kiri
+                [
+                    'Lengan',
+                    '14% 23.5%, 17.8% 23.5%, 18% 27.5%, 16% 32%, 12.5% 37%, 9% 43%, 9% 46.5%, 6.8% 46.5%, 7.5% 41%, 10.5% 34%, 12.7% 27%'
+                ],
+                // Lengan kanan
+                [
+                    'Lengan',
+                    '34% 23.5%, 37.5% 23.5%, 39% 29%, 41.5% 35%, 43.5% 41%, 44.5% 46.5%, 41.5% 46.5%, 40% 42%, 36.8% 36%, 34% 30%'
+                ],
+                // Perut
+                [
+                    'Perut',
+                    '19% 29.2%, 25.7% 28.8%, 32.5% 29.2%, 32% 34%, 33.3% 39.1%, 29% 40.4%, 25.7% 40.8%, 21% 40.1%, 18.4% 38.8%, 19.6% 34%'
+                ],
+                // Kaki kiri - tampak depan
+                [
+                    'Kaki',
+                    '14.8% 49.8%, 25.5% 50.8%, 24.5% 57%, 22.5% 64%, 21.5% 70%, 20.5% 77%, 18.5% 84%, 18% 92%, 14.5% 92%, 14% 83%, 13.8% 75%, 15.7% 68%, 15.5% 60%'
+                ],
+                // Kaki kanan - tampak depan
+                [
+                    'Kaki',
+                    '26.4% 50.8%, 36.5% 49.8%, 36.7% 57%, 35.7% 64%, 35% 69%, 37% 76%, 36.5% 83%, 36.5% 92%, 32.5% 92%, 32% 83%, 30.5% 76%, 30.5% 69%, 28% 61%'
+                ],
+                // Bahu kiri - tampak belakang
+                [
+                    'Bahu',
+                    '61.8% 20%, 63.5% 17.5%, 67.5% 16.8%, 69% 19.5%, 67.5% 22.5%, 64.5% 24.5%, 61.5% 23%'
+                ],
+                // Bahu kanan - tampak belakang
+                [
+                    'Bahu',
+                    '79.8% 17.2%, 83.5% 16.8%, 85.8% 19.5%, 86.5% 23%, 83.5% 24.5%, 81% 22%'
+                ],
+                // Punggung
+                [
+                    'Punggung',
+                    '66.5% 19%, 70% 16.9%, 74.2% 18%, 79% 16.9%, 82.5% 19%, 82.8% 26%, 80.6% 32%, 81% 38.2%, 74.2% 39%, 67% 38.2%, 67.8% 32%, 66% 26%'
+                ],
+                // Lengan kiri - tampak belakang
+                [
+                    'Lengan',
+                    '61.8% 23.3%, 65.5% 23.3%, 66.2% 27%, 64% 32.5%, 60.8% 37.5%, 58.2% 42.7%, 57.5% 46.5%, 54.8% 46.5%, 56% 40%, 58% 34%, 60% 28%'
+                ],
+                // Lengan kanan - tampak belakang
+                [
+                    'Lengan',
+                    '82.2% 27%, 83.5% 23.3%, 86.5% 23.3%, 88.5% 29%, 90.5% 34%, 92.5% 41%, 93% 46.5%, 90% 46.5%, 89% 42%, 86% 37%, 84% 32%'
+                ],
+                // Glutes - tampak belakang
+                [
+                    'Glutes',
+                    '65.7% 39%, 74% 38.5%, 82.5% 39%, 84.5% 44%, 85% 49.8%, 79.5% 51%, 74.2% 49%, 68.5% 51%, 63.3% 49.8%, 64% 44%'
+                ],
+                // Kaki kiri - tampak belakang
+                [
+                    'Kaki',
+                    '63% 50%, 73.8% 51%, 72.8% 57%, 70.5% 63%, 69.5% 70%, 69% 77%, 67% 84%, 67% 92%, 62.7% 92%, 63% 84%, 62% 76%, 62.5% 70%, 64% 63%'
+                ],
+                // Kaki kanan - tampak belakang
+                [
+                    'Kaki',
+                    '74.6% 51%, 85.3% 50%, 85.5% 57%, 84.3% 64%, 84.5% 70%, 86.5% 77%, 85.7% 84%, 85.5% 92%, 81.4% 92%, 81% 84%, 79% 77%, 78.7% 69%, 76.5% 63%'
+                ],
+            ];
+        @endphp
+        <div class="muscle-3d-viewer" data-muscle-sex="female">
+                    <div class="muscle-3d-stage">
+                    <img
+                    src="{{ asset('images/muscle-female-3d.png') }}"
+                    alt="Anatomi otot perempuan"
+                    class="muscle-3d-image"
+                    draggable="false"
                 >
-                    <circle cx="120" cy="35" r="23" class="body-base"></circle>
-                    <path
-                        class="body-base"
-                        d="M91 65 Q120 54 149 65 L165 133 151 187 146 230 158 315 135 320 120 244 105 320 82 315 94 230 89 187 75 133Z"
-                    ></path>
-                    <path
-                        class="body-base"
-                        d="M76 77 52 91 34 166 48 171 72 118 91 104M164 77 188 91 206 166 192 171 168 118 149 104"
-                    ></path>
-                    <text x="120" y="345" class="body-label">DEPAN</text>
-                    <g
-                        class="muscle-zone"
-                        role="button"
-                        tabindex="0"
+                @foreach ($femaleMuscleRegions as [$muscle, $shape])
+
+                    <button
+                        type="button"
+                        class="muscle-3d-hotspot"
+                        data-muscle="{{ $muscle }}"
+                        aria-label="Pilih otot {{ $muscle }}"
                         aria-pressed="false"
-                        data-muscle="Dada"
-                        aria-label="Pilih otot dada"
-                    >
-                        <path d="M91 86 Q120 75 149 86 L145 119 Q120 132 95 119Z"></path>
-                        <text x="120" y="107">DADA</text>
-                    </g>
-                    <g
-                        class="muscle-zone"
-                        role="button"
-                        tabindex="0"
-                        aria-pressed="false"
-                        data-muscle="Bahu"
-                        aria-label="Pilih otot bahu"
-                    >
-                        <ellipse cx="82" cy="77" rx="13" ry="11"></ellipse>
-                        <ellipse cx="158" cy="77" rx="13" ry="11"></ellipse>
-                        <text x="120" y="73">BAHU</text>
-                    </g>
-                    <g
-                        class="muscle-zone"
-                        role="button"
-                        tabindex="0"
-                        aria-pressed="false"
-                        data-muscle="Lengan"
-                        aria-label="Pilih otot lengan"
-                    >
-                        <path d="M57 98 72 105 54 157 44 155Z M183 98 168 105 186 157 196 155Z"></path>
-                        <text x="120" y="153">LENGAN</text>
-                    </g>
-                    <g
-                        class="muscle-zone"
-                        role="button"
-                        tabindex="0"
-                        aria-pressed="false"
-                        data-muscle="Perut"
-                        aria-label="Pilih otot perut"
-                    >
-                        <path d="M99 125 141 125 138 181 102 181Z"></path>
-                        <text x="120" y="158">PERUT</text>
-                    </g>
-                    <g
-                        class="muscle-zone"
-                        role="button"
-                        tabindex="0"
-                        aria-pressed="false"
-                        data-muscle="Glutes"
-                        aria-label="Pilih otot glutes"
-                    >
-                        <path d="M94 185 120 190 146 185 143 220 120 228 97 220Z"></path>
-                        <text x="120" y="210">GLUTES</text>
-                    </g>
-                    <g
-                        class="muscle-zone"
-                        role="button"
-                        tabindex="0"
-                        aria-pressed="false"
-                        data-muscle="Kaki"
-                        aria-label="Pilih otot kaki"
-                    >
-                        <path d="M97 229 117 233 104 304 85 302Z M123 233 143 229 155 302 136 304Z"></path>
-                        <text x="120" y="275">KAKI</text>
-                    </g>
-                    <circle cx="370" cy="35" r="23" class="body-base"></circle>
-                    <path
-                        class="body-base"
-                        d="M341 65 Q370 54 399 65 L415 133 401 187 396 230 408 315 385 320 370 244 355 320 332 315 344 230 339 187 325 133Z"
-                    ></path>
-                    <path
-                        class="body-base"
-                        d="M326 77 302 91 284 166 298 171 322 118 341 104M414 77 438 91 456 166 442 171 418 118 399 104"
-                    ></path>
-                    <g
-                        class="muscle-zone"
-                        role="button"
-                        tabindex="0"
-                        aria-pressed="false"
-                        data-muscle="Punggung"
-                        aria-label="Pilih otot punggung"
-                    >
-                        <path d="M342 84 Q370 75 398 84 L394 179 370 190 346 179Z"></path>
-                        <text x="370" y="136">PUNGGUNG</text>
-                    </g>
-                    <text x="370" y="345" class="body-label">BELAKANG</text>
-                </svg>
+                        title="{{ $muscle }}"
+                        tabindex="-1"
+                        style="--muscle-shape: polygon({{ $shape }});"
+                    ></button>
+                @endforeach
+            </div>
+            <div class="muscle-3d-labels">
+                <span>TAMPAK DEPAN</span>
+                <span>TAMPAK BELAKANG</span>
+            </div>
+        </div>
                 <div class="muscle-legend" aria-label="Pilihan area otot">
                     <button
                         type="button"

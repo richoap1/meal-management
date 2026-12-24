@@ -4,7 +4,7 @@
     <div class="mx-auto max-w-6xl space-y-6">
         <div class="flex flex-wrap items-end justify-between gap-4">
             <div>
-                <p class="text-sm font-semibold tracking-widest text-emerald-700">MEALWISE / CALENDAR</p>
+                <p class="text-sm font-semibold tracking-widest text-emerald-700">VELNUTRI / CALENDAR</p>
                 <h1 class="mt-1 text-3xl font-bold text-gray-900">My meal calendar</h1>
                 <p class="mt-1 text-sm text-gray-500">Click a meal to see the recipe, store, and full details.</p>
             </div>
@@ -83,11 +83,11 @@
                                 <div class="grid gap-3 sm:grid-cols-2">
                                     <div class="rounded-lg bg-gray-50 p-3">
                                         <p class="text-xs text-gray-500">Calories</p>
-                                        <p class="font-bold">${data.calories || 0} kcal</p>
+                                        <p class="font-bold">${data.calories != null && Number(data.calories) > 0 ? Number(data.calories).toLocaleString('id-ID') + ' kcal' : 'Belum dihitung'}</p>
                                     </div>
                                     <div class="rounded-lg bg-gray-50 p-3">
                                         <p class="text-xs text-gray-500">Carbohydrates</p>
-                                        <p class="font-bold">${data.carbs || 0} g</p>
+                                        <p class="font-bold">${data.carbs != null && Number(data.carbs) > 0 ? Number(data.carbs).toLocaleString('id-ID') + ' g' : 'Belum dihitung'}</p>
                                     </div>
                                 </div>
                                 ${storeMarkup}

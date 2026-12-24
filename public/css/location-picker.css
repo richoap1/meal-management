@@ -1,0 +1,44 @@
+.location-picker { display: grid; gap: 12px; margin-top: 18px; padding: 16px; border: 1px solid #dce5dc; border-radius: 14px; background: #f8faf6; }
+.location-picker [hidden] { display: none !important; }
+.location-picker-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 20px; }
+.location-picker-label { display: block; font-size: 13px; font-weight: 650; color: #173d35; }
+.location-picker-label input { display: block; width: 100%; box-sizing: border-box; margin-top: 7px; padding: 12px; font: inherit; font-weight: 400; border: 1px solid #cad8ca; border-radius: 9px; background: white; color: #24362e; }
+.location-picker-label input:focus-visible { outline: 2px solid #789477; outline-offset: 2px; }
+.location-picker-button { border: 0; border-radius: 9px; padding: 12px 15px; font-size: 13px; font-weight: 700; background: #173d35; color: white; cursor: pointer; text-align: center; }
+.location-picker-button.secondary { background: #e2ebde; color: #173d35; }
+.location-picker-button:disabled, .location-picker-link:disabled { opacity: .6; cursor: wait; }
+.location-picker-link { color: #245b49; font-size: 13px; font-weight: 650; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; background: none; border: 0; padding: 0; }
+.location-picker-map-area { display: grid; gap: 8px; }
+.location-picker-map { height: 300px; width: 100%; border-radius: 10px; overflow: hidden; background: #e3eae2; }
+.location-picker [data-place-search] > * { display: block; width: 100%; }
+.location-picker-hint { font-size: 12px; line-height: 1.55; color: #67776d; margin: 0; }
+.location-picker-status { font-size: 13px; line-height: 1.55; color: #62716a; font-weight: 600; overflow-wrap: anywhere; margin: 0; }
+.location-picker-status[data-kind="error"] { color: #a13e34; }
+.location-picker-status[data-kind="ready"] { color: #245b49; }
+.store-location-link { display: inline-block; margin: 5px 0 0 12px; color: #245b49; font-size: 12px; text-decoration: underline; text-underline-offset: 3px; }
+.location-picker-map {
+    position: relative;
+    width: 100%;
+    height: 420px;
+    min-height: 320px;
+    border-radius: 12px;
+    overflow: hidden;
+    isolation: isolate;
+    z-index: 0;
+    background: #e3eae2;
+}
+
+.location-picker .leaflet-popup-content {
+    color: #173d35;
+    font-size: 13px;
+}
+
+.location-picker .leaflet-popup-content p {
+    margin: 5px 0;
+}
+
+@media (max-width: 640px) {
+    .location-picker-map {
+        height: 320px;
+    }
+}

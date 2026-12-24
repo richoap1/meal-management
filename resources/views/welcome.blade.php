@@ -1,135 +1,85 @@
 @extends ('layouts.app')
 
 @section ('content')
-    <div class="flex min-h-[80vh] flex-col items-center justify-center gap-10 sm:gap-16">
-        <!-- Hero Section -->
-        <div class="mt-8 max-w-3xl px-2 text-center sm:mt-12 sm:px-4">
-            <span
-                class="bg-blue-50 text-blue-600 font-semibold px-4 py-1.5 rounded-full text-sm tracking-wide"
-            >
-                Aplikasi Perencana Makan #1
-            </span>
-            <h1
-                class="mt-6 text-4xl font-extrabold leading-tight text-gray-900 sm:text-5xl md:text-6xl"
-            >
-                Rencanakan Menu Makan, <br class="hidden md:block" />
-                <span class="text-blue-600">Hemat Waktu & Biaya</span>
-            </h1>
-            <!-- prettier-ignore -->
-            <p class="mb-8 mt-6 text-base leading-relaxed text-gray-600 sm:text-lg">
-                Atur jadwal makan mingguan Anda dengan fitur kalender interaktif. Lacak nutrisi,
-                kelola daftar belanja, dan capai target kesehatan Anda dengan lebih mudah.
-            </p>
-            <div class="flex flex-col sm:flex-row justify-center gap-4">
-                <a
-                    href="{{ route('register') }}"
-                    class="bg-blue-600 text-white font-bold px-8 py-3 rounded-lg shadow-lg hover:bg-blue-700 hover:shadow-xl transition transform hover:-translate-y-0.5"
-                >
-                    Mulai Sekarang — Gratis
-                </a>
-                <a
-                    href="#fitur"
-                    class="bg-white text-gray-700 font-semibold px-8 py-3 rounded-lg border border-gray-200 hover:bg-gray-50 transition"
-                >
-                    Pelajari Fitur
-                </a>
-            </div>
-        </div>
-
-        <!-- Features Section -->
-        <div
-            id="fitur"
-            class="mt-8 w-full max-w-6xl border-t border-gray-100 pb-14 pt-10 sm:pb-24 sm:pt-12"
-        >
-            <div class="mb-8 text-center sm:mb-12">
-                <h2 class="text-2xl font-bold text-gray-800 sm:text-3xl">
-                    Kenapa Menggunakan Mealwise?
-                </h2>
-                <p class="text-gray-500 mt-2">Fasilitas lengkap untuk kebutuhan manajemen dapur Anda.</p>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 px-4">
-                <!-- Fitur 1 -->
-                <div
-                    class="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm transition hover:shadow-md sm:p-8"
-                >
-                    <div
-                        class="w-14 h-14 bg-blue-50 rounded-xl flex items-center justify-center text-blue-600 mb-6"
-                    >
-                        <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            class="h-7 w-7"
-                            fill="none"
-                            viewBox="0 0 24 24"
-                            stroke="currentColor"
-                        >
-                            <path
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                                stroke-width="2"
-                                d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
-                            />
-                        </svg>
-                    </div>
-                    <h3 class="text-xl font-bold text-gray-800 mb-3">Kalender Drag & Drop</h3>
-                    <p class="text-gray-600 leading-relaxed">Susun jadwal makan mingguan Anda semudah menarik dan menaruh (drag-and-drop) kartu menu makanan ke hari yang diinginkan.</p>
+    <div class="overflow-hidden rounded-[2rem] bg-[#f4f6ef]">
+        <section class="relative grid min-h-[570px] items-center gap-10 px-6 py-16 sm:px-12 lg:grid-cols-[1.05fr_.95fr] lg:px-16">
+            <div class="relative z-10 max-w-2xl">
+                <div class="mb-7 inline-flex items-center gap-2 rounded-full border border-[#dce6d8] bg-white/80 px-4 py-2 text-xs font-semibold tracking-[0.12em] text-[#426b55]">
+                    <span class="h-2 w-2 rounded-full bg-[#9bb58d]"></span> PERSONAL NUTRITION, REIMAGINED
                 </div>
-
-                <!-- Fitur 2 -->
-                <div
-                    class="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm transition hover:shadow-md sm:p-8"
-                >
-                    <div
-                        class="w-14 h-14 bg-green-50 rounded-xl flex items-center justify-center text-green-600 mb-6"
-                    >
-                        <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            class="h-7 w-7"
-                            fill="none"
-                            viewBox="0 0 24 24"
-                            stroke="currentColor"
-                        >
-                            <!-- prettier-ignore -->
-                            <path
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                            stroke-width="2"
-                            d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2
-                            zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2
-                            m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"
-                            />
-                        </svg>
-                    </div>
-                    <h3 class="text-xl font-bold text-gray-800 mb-3">Lacak Kalori</h3>
-                    <p class="text-gray-600 leading-relaxed">Pantau asupan kalori dan nutrisi harian dari setiap resep. Sangat cocok untuk Anda yang sedang menjalankan program diet atau bulking.</p>
+                <h1 class="text-4xl font-semibold leading-[1.08] tracking-tight text-[#173d35] sm:text-5xl lg:text-6xl">
+                    Eat with purpose.<br><span class="font-serif italic font-normal text-[#789477]">Live in balance.</span>
+                </h1>
+                <p class="mt-7 max-w-xl text-base leading-8 text-[#68776d] sm:text-lg">
+                    Kenali kebutuhan nutrisi, susun meal plan sesuai aktivitas, kendalikan anggaran, dan temukan bahan makanan dalam satu pengalaman yang lebih terarah.
+                </p>
+                <div class="mt-9 flex flex-col gap-3 sm:flex-row">
+                    @auth
+                        <a href="{{ Auth::user()->role === 'admin'
+                            ? route('admin.dashboard')
+                            : route('planner.index') }}"
+                            class="inline-flex items-center justify-center rounded-xl bg-[#173d35] px-7 py-4 text-sm font-semibold text-white shadow-lg shadow-[#173d35]/15 transition hover:-translate-y-0.5 hover:bg-[#245b49]">
+                            Buka Dashboard
+                            <span class="ml-3" aria-hidden="true">→</span>
+                        </a>
+                    @else
+                        <a href="{{ route('register') }}"
+                            class="inline-flex items-center justify-center rounded-xl bg-[#173d35] px-7 py-4 text-sm font-semibold text-white shadow-lg shadow-[#173d35]/15 transition hover:-translate-y-0.5 hover:bg-[#245b49]">
+                            Mulai perjalanan Anda
+                            <span class="ml-3" aria-hidden="true">→</span>
+                        </a>
+                    @endauth
+                    <a href="#features"
+                        class="inline-flex items-center justify-center rounded-xl border border-[#d5dfd3] bg-white/80 px-7 py-4 text-sm font-semibold text-[#315744] transition hover:bg-white">
+                        Jelajahi fitur
+                    </a>
                 </div>
-
-                <!-- Fitur 3 -->
-                <div
-                    class="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm transition hover:shadow-md sm:p-8"
-                >
-                    <div
-                        class="w-14 h-14 bg-purple-50 rounded-xl flex items-center justify-center text-purple-600 mb-6"
-                    >
-                        <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            class="h-7 w-7"
-                            fill="none"
-                            viewBox="0 0 24 24"
-                            stroke="currentColor"
-                        >
-                            <path
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                                stroke-width="2"
-                                d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"
-                            />
-                        </svg>
+                <p class="mt-8 text-xs font-medium tracking-wide text-[#87958a]">NOURISH BETTER, LIVE SMARTER.</p>
+            </div>
+            <div class="relative mx-auto w-full max-w-lg">
+                <div class="absolute -right-8 -top-8 h-48 w-48 rounded-full bg-[#dce8d5]"></div>
+                <div class="absolute -bottom-8 -left-8 h-40 w-40 rounded-full bg-[#e8ddc9]"></div>
+                <div class="relative rounded-[2rem] border border-white/80 bg-white/80 p-5 shadow-2xl shadow-[#173d35]/10 backdrop-blur">
+                    <div class="flex items-center justify-between border-b border-[#edf0e9] pb-4">
+                        <div><p class="text-xs font-semibold tracking-[0.14em] text-[#8a988d]">YOUR DAILY BALANCE</p><p class="mt-1 text-lg font-semibold text-[#173d35]">Nutrition overview</p></div>
+                        <img src="{{ asset('images/velnutri-mark.svg') }}" alt="VELNUTRI" class="h-11 w-11">
                     </div>
-                    <h3 class="text-xl font-bold text-gray-800 mb-3">Integrasi Bahan Toko</h3>
-                    <p class="text-gray-600 leading-relaxed">Daftar belanja Anda terhubung otomatis dengan ketersediaan barang di toko favorit, memastikan Anda tidak kehabisan bahan saat memasak.</p>
+                    <div class="mt-5 rounded-2xl bg-[#f3f6ef] p-5">
+                        <p class="text-sm text-[#718078]">Daily energy target</p>
+                        <div class="mt-1 flex items-end gap-2"><span class="text-4xl font-semibold tracking-tight text-[#173d35]">2,150</span><span class="pb-1 text-sm text-[#829084]">kcal</span></div>
+                        <div class="mt-4 h-2 overflow-hidden rounded-full bg-[#dfe7da]"><div class="h-full w-[72%] rounded-full bg-[#789477]"></div></div>
+                        <div class="mt-2 flex justify-between text-xs text-[#829084]"><span>Daily progress</span><span>72%</span></div>
+                    </div>
+                    <div class="mt-4 grid grid-cols-3 gap-3">
+                        <div class="rounded-xl border border-[#edf0e9] p-3"><span class="text-xs text-[#89958b]">Protein</span><p class="mt-1 text-lg font-semibold text-[#315744]">112g</p></div>
+                        <div class="rounded-xl border border-[#edf0e9] p-3"><span class="text-xs text-[#89958b]">Carbs</span><p class="mt-1 text-lg font-semibold text-[#315744]">245g</p></div>
+                        <div class="rounded-xl border border-[#edf0e9] p-3"><span class="text-xs text-[#89958b]">Fat</span><p class="mt-1 text-lg font-semibold text-[#315744]">68g</p></div>
+                    </div>
+                    <div class="mt-4 flex items-center gap-3 rounded-xl bg-[#173d35] p-4 text-white"><span class="grid h-10 w-10 place-items-center rounded-full bg-white/10 text-xl">✦</span><div><p class="text-sm font-semibold">A plan that fits you</p><p class="mt-0.5 text-xs text-white/65">Nutrition, meals, and budget in harmony.</p></div></div>
+                    <p class="mt-3 text-center text-[10px] text-[#9aa59b]">Illustrative preview · Not personal nutrition advice</p>
                 </div>
             </div>
-        </div>
+        </section>
+
+        <section id="features" class="bg-white px-6 py-16 sm:px-12 lg:px-16">
+            <div class="mx-auto max-w-3xl text-center">
+                <p class="text-xs font-bold tracking-[0.2em] text-[#8a9b83]">THE VELNUTRI EXPERIENCE</p>
+                <h2 class="mt-4 text-3xl font-semibold tracking-tight text-[#173d35] sm:text-4xl">A thoughtful way to manage what you eat.</h2>
+                <p class="mt-4 leading-7 text-[#718078]">Semua yang Anda butuhkan untuk membuat keputusan makan yang lebih terencana, dalam satu platform.</p>
+            </div>
+            <div class="mt-12 grid gap-5 md:grid-cols-2 lg:grid-cols-4">
+                @foreach ([['01', 'Nutrition insight', 'Pahami kebutuhan energi dan nutrisi berdasarkan profil serta aktivitas Anda.', '◒'], ['02', 'Personal meal plan', 'Susun menu dan jadwal makan yang selaras dengan target harian.', '✳'], ['03', 'Budget & basket', 'Rencanakan belanja, hitung estimasi biaya, dan kelola kebutuhan bahan.', '⌑'], ['04', 'Nearby stores', 'Temukan toko dan penyedia bahan makanan yang relevan di sekitar Anda.', '⌖']] as $feature)
+                    <article class="rounded-2xl border border-[#e8ede6] bg-[#fbfcf8] p-6 transition hover:-translate-y-1 hover:shadow-lg hover:shadow-[#173d35]/5">
+                        <div class="flex items-center justify-between"><span class="text-xs font-bold tracking-widest text-[#a0ad9b]">{{ $feature[0] }}</span><span class="grid h-11 w-11 place-items-center rounded-xl bg-[#eaf0e6] text-xl text-[#426b55]">{{ $feature[3] }}</span></div>
+                        <h3 class="mt-7 text-lg font-semibold text-[#234b3c]">{{ $feature[1] }}</h3>
+                        <p class="mt-3 text-sm leading-6 text-[#758278]">{{ $feature[2] }}</p>
+                    </article>
+                @endforeach
+            </div>
+        </section>
+        <section class="flex flex-col items-center justify-between gap-6 bg-[#173d35] px-6 py-12 text-center sm:px-12 md:flex-row md:text-left lg:px-16">
+            <div><p class="text-xs font-bold tracking-[0.2em] text-[#b8cbaE]">START WITH A BETTER PLAN</p><h2 class="mt-3 text-2xl font-semibold text-white sm:text-3xl">Small choices. Better habits.</h2></div>
+            <a href="{{ route('register') }}" class="rounded-xl bg-[#e3eadb] px-7 py-4 text-sm font-semibold text-[#173d35] transition hover:bg-white">Buat akun VELNUTRI →</a>
+        </section>
     </div>
 @endsection

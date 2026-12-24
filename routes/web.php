@@ -2,8 +2,9 @@
 
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AdminMealController;
-use App\Http\Controllers\AdminPaymentController;
+use App\Http\Controllers\AdminUmkmController;
 use App\Http\Controllers\AdminStoreController;
+use App\Http\Controllers\AdminPaymentController;
 use App\Http\Controllers\AdminUserController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\MealPlanController;
@@ -13,6 +14,7 @@ use App\Http\Controllers\RecipeController;
 use App\Http\Controllers\ShoppingListController;
 use App\Http\Controllers\StoreController;
 use Illuminate\Support\Facades\Route;
+
 
 Route::get('/', function () {
     return view('welcome');
@@ -51,12 +53,14 @@ Route::middleware(['auth'])->group(function () {
 
     // Membership
     Route::get('/membership', [MembershipController::class, 'index'])->name('membership.index');
-    Route::post('/membership/upgrade', [MembershipController::class, 'submit'])->name('membership.upgrade');
+    Route::post('/membership/upgrade', [MembershipController::class, 'submit'])->middleware('throttle:10,1')->name('membership.upgrade');
+    Route::post('/membership/payments/{payment}/status', [MembershipController::class, 'paymentStatus'])->middleware('throttle:20,1')->name('membership.payment.status');
 });
 
 Route::middleware(['auth', 'is_admin'])->prefix('admin')->group(function () {
     Route::get('/dashboard', [AdminController::class, 'index'])->name('admin.dashboard');
     Route::resource('recipes', AdminMealController::class)->except(['show'])->names('admin.recipes');
+    Route::resource('umkm', AdminUmkmController::class)->parameters(['umkm' => 'umkm'])->except(['show'])->names('admin.umkm');
     Route::resource('stores', AdminStoreController::class)->except(['show'])->names('admin.stores');
     Route::get('/stores/{store}/products', [AdminStoreController::class, 'products'])->name('admin.stores.products');
     Route::get('/stores/{store}/products/create', [AdminStoreController::class, 'createProduct'])->name('admin.stores.products.create');
@@ -72,3 +76,5 @@ Route::middleware(['auth', 'is_admin'])->prefix('admin')->group(function () {
     Route::put('/payments/{payment}', [AdminPaymentController::class, 'update'])->name('admin.payments.update');
     Route::get('/payments/{payment}/proof', [AdminPaymentController::class, 'proof'])->name('admin.payments.proof');
 });
+
+

@@ -19,7 +19,12 @@ class StoreProduct extends Model
         'category',
         'image_path',
         'is_available',
+        'nutrition_profile',
     ];
 
-    protected $casts = ['price' => 'float', 'is_available' => 'boolean'];
+    protected $casts = [
+    'price' => 'float',
+    'is_available' => 'boolean',
+    'nutrition_profile' => 'array',
+];
 }

@@ -2,7 +2,7 @@
 @section ('content')
     <div class="flex flex-col gap-6">
         <div>
-            <p class="text-sm font-semibold text-emerald-700">MEALWISE / ADMIN</p>
+            <p class="text-sm font-semibold text-emerald-700">VELNUTRI / ADMIN</p>
             <h1 class="mt-1 text-3xl font-bold text-gray-900">
                 Good morning, {{ auth()->user()->name }}.
             </h1>

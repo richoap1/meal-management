@@ -38,7 +38,15 @@ return [
     'subscription' => [
         'price' => env('SUBSCRIPTION_PRICE', 20000),
         'bank_account' => env('SUBSCRIPTION_BANK_ACCOUNT', 'BCA 5060354202 a.n. RICHO ANDIKA PUTRA'),
-        'qris_merchant' => env('SUBSCRIPTION_QRIS_MERCHANT', 'MEALWISE SUBSCRIPTION'),
+        'qris_merchant' => env('SUBSCRIPTION_QRIS_MERCHANT', 'VELNUTRI SUBSCRIPTION'),
     ],
+
+    'midtrans_sandbox' => [
+    'enabled' => env('MIDTRANS_SANDBOX_ENABLED', false),
+    'server_key' => env('MIDTRANS_SANDBOX_SERVER_KEY'),
+    'signature_secret_key' => env(
+        'MIDTRANS_SANDBOX_SIGNATURE_SECRET_KEY'
+    ),
+],
 
 ];
