@@ -1,0 +1,299 @@
+/* VELNUTRI — shared form controls. Native form semantics are preserved. */
+:root {
+    --vn-ink: #173d35;
+    --vn-green: #28634f;
+    --vn-muted: #65796d;
+    --vn-border: #d7e1d8;
+    --vn-surface: #f8faf6;
+    --vn-selected: #edf5e9;
+    --vn-ring: rgba(63, 120, 88, .15);
+    --vn-error: #ad453f;
+    --vn-radius: 13px;
+}
+
+/* Only enhanced controls; map widgets, hidden inputs and original buttons stay intact. */
+main [data-vn-control="field"],
+main [data-vn-control="select"],
+main [data-vn-control="textarea"],
+main [data-vn-control="file"] {
+    box-sizing: border-box;
+    min-width: 0;
+    max-width: 100%;
+    min-height: 46px;
+    padding: 11px 14px;
+    border: 1px solid var(--vn-border);
+    border-radius: var(--vn-radius);
+    background-color: var(--vn-surface);
+    color: var(--vn-ink);
+    font: inherit;
+    font-size: .9375rem;
+    line-height: 1.5;
+    box-shadow: 0 2px 4px rgba(23, 61, 53, .025);
+    transition: background-color .18s ease, border-color .18s ease, box-shadow .18s ease;
+}
+
+main [data-vn-control="field"]::placeholder,
+main [data-vn-control="textarea"]::placeholder {
+    color: #758277;
+    opacity: 1;
+}
+main :is([data-vn-control="field"], [data-vn-control="select"], [data-vn-control="textarea"])[data-vn-filled="true"]:not([readonly]):not(:disabled) {
+    background-color: #fff;
+}
+main :is([data-vn-control="field"], [data-vn-control="select"], [data-vn-control="textarea"], [data-vn-control="file"]):hover:not(:disabled):not([readonly]) {
+    border-color: #8dae9b;
+}
+main :is([data-vn-control="field"], [data-vn-control="select"], [data-vn-control="textarea"], [data-vn-control="file"]):focus {
+    outline: 2px solid transparent;
+    outline-offset: 2px;
+    border-color: var(--vn-green);
+    background-color: #fff;
+    box-shadow: 0 0 0 4px var(--vn-ring);
+}
+main :is([data-vn-invalid="true"], [data-vn-control][aria-invalid="true"]) {
+    border-color: var(--vn-error);
+}
+main :is([data-vn-invalid="true"], [data-vn-control][aria-invalid="true"]):focus {
+    border-color: var(--vn-error);
+    box-shadow: 0 0 0 4px rgba(173, 69, 63, .13);
+}
+main [data-vn-control]:disabled {
+    opacity: .62;
+    cursor: not-allowed;
+}
+main [data-vn-control][readonly] {
+    background-color: #eef1eb;
+    cursor: default;
+}
+
+main [data-vn-control="select"]:not([multiple]):not([size]) {
+    appearance: none;
+    padding-inline-end: 39px;
+    cursor: pointer;
+    background-image: linear-gradient(45deg, transparent 50%, #3e6e55 50%),
+                      linear-gradient(135deg, #3e6e55 50%, transparent 50%);
+    background-position: calc(100% - 19px) 50%, calc(100% - 13px) 50%;
+    background-size: 6px 6px, 6px 6px;
+    background-repeat: no-repeat;
+}
+main [data-vn-control="textarea"] {
+    min-height: 104px;
+    resize: vertical;
+}
+main input[data-vn-control="field"]:is([type="date"], [type="time"], [type="datetime-local"], [type="month"], [type="week"]) {
+    color-scheme: light;
+}
+main input[data-vn-control="field"]::-webkit-calendar-picker-indicator {
+    cursor: pointer;
+    opacity: .75;
+}
+
+/* Password visibility button lives outside the native input and never submits a form. */
+main .vn-password-shell {
+    position: relative;
+    display: block;
+    width: 100%;
+    min-width: 0;
+}
+main .vn-password-shell > input[data-vn-control] {
+    width: 100%;
+    padding-inline-end: 91px;
+}
+main .vn-password-toggle {
+    position: absolute;
+    inset-inline-end: 7px;
+    top: 50%;
+    transform: translateY(-50%);
+    padding: 7px 10px;
+    max-width: 82px;
+    border: 0;
+    border-radius: 9px;
+    color: var(--vn-green);
+    background: #eaf2e7;
+    font: inherit;
+    font-size: .75rem;
+    font-weight: 700;
+    line-height: 1.2;
+    cursor: pointer;
+    transition: background-color .18s ease;
+}
+main .vn-password-toggle:hover { background: #dcebd7; }
+main .vn-password-toggle:focus-visible,
+main [data-vn-control="choice"]:focus-visible,
+main [data-vn-control="range"]:focus-visible,
+main [data-vn-control="color"]:focus-visible {
+    outline: 3px solid #83ac8d;
+    outline-offset: 3px;
+}
+main .vn-password-toggle:disabled { opacity: .6; cursor: not-allowed; }
+main .vn-password-toggle.vn-standalone {
+    position: static;
+    transform: none;
+    margin-top: 5px;
+    display: inline-block;
+}
+main .vn-counter {
+    display: block;
+    color: var(--vn-muted);
+    font-size: .75rem;
+    font-weight: 500;
+    text-align: end;
+    margin-top: 6px;
+    font-variant-numeric: tabular-nums;
+}
+main .vn-counter[data-vn-limit="true"] { color: var(--vn-error); }
+
+/* Keep accessible, native checkboxes and radios. Never restyle invisible 3D hotspots. */
+main [data-vn-control="choice"] {
+    accent-color: var(--vn-green);
+    cursor: pointer;
+    flex: 0 0 auto;
+}
+main [data-vn-choice-card] {
+    border-radius: var(--vn-radius);
+    transition: border-color .18s ease, background-color .18s ease, box-shadow .18s ease, transform .18s ease;
+}
+main [data-vn-choice-card]:hover:has(input:not(:disabled)) {
+    border-color: #91ad98;
+    box-shadow: 0 4px 13px rgba(23, 61, 53, .065);
+    transform: translateY(-1px);
+}
+main [data-vn-choice-card]:has(input:checked) {
+    border-color: var(--vn-green);
+    background-color: var(--vn-selected);
+    box-shadow: inset 3px 0 0 var(--vn-green);
+}
+main [data-vn-choice-card]:focus-within:has(input:focus-visible) {
+    outline: 3px solid #83ac8d;
+    outline-offset: 3px;
+}
+
+/* Range track follows the existing value. Budget calculations remain in planner.js. */
+main input[data-vn-control="range"] {
+    appearance: none;
+    -webkit-appearance: none;
+    min-height: 36px;
+    height: 36px;
+    background: transparent;
+    cursor: pointer;
+    accent-color: var(--vn-green);
+    padding: 0;
+    border: 0;
+    box-shadow: none;
+}
+main input[data-vn-control="range"]::-webkit-slider-runnable-track {
+    height: 9px;
+    border-radius: 99px;
+    background: linear-gradient(to right, var(--vn-green) 0 var(--vn-range-fill, 0%), #dce5da var(--vn-range-fill, 0%) 100%);
+}
+main input[data-vn-control="range"]::-webkit-slider-thumb {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 23px;
+    height: 23px;
+    margin-top: -7px;
+    border: 3px solid #fff;
+    background: var(--vn-green);
+    border-radius: 50%;
+    box-shadow: 0 0 0 1px var(--vn-green), 0 3px 8px #1b4d3733;
+}
+main input[data-vn-control="range"]::-moz-range-track {
+    height: 9px;
+    border-radius: 99px;
+    background: #dce5da;
+}
+main input[data-vn-control="range"]::-moz-range-progress {
+    height: 9px;
+    border-radius: 99px;
+    background: var(--vn-green);
+}
+main input[data-vn-control="range"]::-moz-range-thumb {
+    width: 17px;
+    height: 17px;
+    border: 3px solid #fff;
+    border-radius: 50%;
+    background: var(--vn-green);
+    box-shadow: 0 0 0 1px var(--vn-green), 0 3px 8px #1b4d3733;
+}
+
+/* File input stays a native file picker. Preview is local and never auto-uploads. */
+main input[data-vn-control="file"] {
+    width: 100%;
+    padding: 7px;
+    background-color: #f8faf6;
+    border-style: dashed;
+    font-size: .85rem;
+    cursor: pointer;
+}
+main input[data-vn-control="file"]::file-selector-button {
+    border: none;
+    border-radius: 9px;
+    padding: 9px 13px;
+    background: #e3ede0;
+    color: var(--vn-ink);
+    font: inherit;
+    font-weight: 700;
+    margin-inline-end: 10px;
+    cursor: pointer;
+}
+main input[data-vn-control="file"]::file-selector-button:hover {
+    background: #d1e4ce;
+}
+main .vn-file-preview {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    min-width: 0;
+    padding: 10px 12px;
+    margin-top: 8px;
+    border: 1px solid var(--vn-border);
+    border-radius: 11px;
+    background: #f8faf6;
+    font-size: .78rem;
+    color: var(--vn-muted);
+    overflow-wrap: anywhere;
+}
+main .vn-file-preview[hidden], main .vn-file-preview img[hidden],
+main :is(label[hidden], label.hidden, label.invisible) + :is(.vn-file-preview, .vn-counter, .vn-password-toggle) { display: none !important; }
+main .vn-file-preview img {
+    display: block;
+    width: 68px;
+    height: 68px;
+    object-fit: contain;
+    border-radius: 8px;
+    background: #e8eee5;
+    flex-shrink: 0;
+}
+main .vn-file-preview strong { display: block; color: var(--vn-ink); }
+main input[data-vn-control="color"] {
+    min-height: 44px;
+    max-width: 100%;
+    border: 1px solid var(--vn-border);
+    border-radius: 10px;
+    background: #f8faf6;
+    cursor: pointer;
+}
+
+@media (max-width: 640px) {
+    main :is([data-vn-control="field"], [data-vn-control="select"], [data-vn-control="textarea"], [data-vn-control="file"]) {
+        font-size: 16px;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    main [data-vn-control], main [data-vn-choice-card], main .vn-password-toggle {
+        transition: none;
+        transform: none;
+    }
+    main .vn-password-toggle:not(.vn-standalone) { transform: translateY(-50%); }
+}
+@media (forced-colors: active) {
+    main [data-vn-control="select"]:not([multiple]):not([size]) {
+        appearance: auto;
+        background-image: none;
+    }
+    main [data-vn-control="range"] {
+        appearance: auto;
+        -webkit-appearance: auto;
+    }
+    main [data-vn-control]:focus { outline: 2px solid Highlight; }
+}

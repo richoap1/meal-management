@@ -1,4 +1,6 @@
 import { downloadPlanImage } from './plan-image.js';
+import { alignPlanDays } from './plan-alignment.js';
+import '../css/plan-alignment.css';
 
 const csrfToken = document.querySelector('meta[name="csrf-token"]').content;
 const steps = ['profile', 'equipment', 'budget', 'results'];
@@ -478,78 +480,115 @@ function renderPlan(result) {
     $('equipmentSummary').textContent = `Peralatan yang dipilih: ${result.equipment
         .map((item) => equipmentLabels[item] || item)
         .join(', ')}.`;
-    const dailyShoppingLists = result.daily_shopping_lists || {
-        [result.start_date]: {
-            budget: result.daily_budget,
-            total_cost: result.total_cost,
-            remaining_budget: result.remaining_budget,
-            items: result.shopping_list,
-        },
-    };
-    $('shoppingList').innerHTML =
-        Object.entries(dailyShoppingLists)
-            .map(
-                ([day, shopping]) => `
-                    <li class="shopping-day">
-                        <div class="shopping-day-heading">
-                            <b>${escapeHtml(day)}</b>
-                            <small>
-                                Belanja Rp ${Number(shopping.total_cost).toLocaleString('id-ID')} ·
-                                sisa Rp ${Number(shopping.remaining_budget).toLocaleString(
-                                    'id-ID',
-                                )} dari
-                                Rp ${Number(shopping.budget).toLocaleString('id-ID')}
-                            </small>
-                        </div>
-                        <ul class="daily-shopping-products">
-                            ${Object.entries(shopping.items)
-                                .flatMap(([category, items]) =>
-                                    items.map(
-                                        (item) => `
-                                            <li class="product-item">
-                                            <img
-                                                ${item.image_url
-                                                    ? `src="${escapeHtml(item.image_url)}"`
-                                                    : 'hidden'}
-                                                alt="${escapeHtml(item.name)}"
-                                                loading="lazy"
-                                                onerror="
-                                                    this.hidden = true;
-                                                    this.nextElementSibling.hidden = false;
-                                                "
-                                            >
-                                            <span
-                                                class="product-image-fallback"
-                                                ${item.image_url ? 'hidden' : ''}
-                                                aria-hidden="true"
-                                            >
-                                                ${escapeHtml(
-                                                    item.icon || productIcon(category, item.name)
-                                                )}
-                                            </span>
-                                            <span class="product-info">
-                                                <b>${escapeHtml(item.name)}</b>
+    const dailyRows = Array.isArray(result.daily_plan)
+        ? result.daily_plan.filter(row =>
+            row && typeof row.date === 'string' && row.date.trim()
+        )
+        : [];
 
-                                                <small>
-                                                   ${Number(item.purchased_packages || 1)} × ${escapeHtml(item.package)} ·
-                                                        ${escapeHtml(category)} · Rp
-                                                        ${(Number(item.price) * Number(item.purchased_packages || 1)).toLocaleString('id-ID')}
-                                                        (${Number(item.price).toLocaleString('id-ID')} / kemasan)
-                                            </strong>
-                                        </li>
-                                        `,
-                                    ),
-                                )
-                                .join('')}
-                        </ul>
-                    </li>
-                `,
-            )
-            .join('') || '<li>Anggaran belum cukup untuk membeli bahan.</li>';
-    $('mealPlan').innerHTML = Object.entries(result.meal_plan)
+    const mealsByDay = dailyRows.length
+        ? Object.fromEntries(
+            dailyRows.map(row => [row.date, row.meals ?? {}])
+        )
+        : (result.meal_plan ?? {});
+
+    const dailyShoppingLists = dailyRows.length
+        ? Object.fromEntries(
+            dailyRows
+                .filter(row => row.shopping && typeof row.shopping === 'object')
+                .map(row => [row.date, row.shopping])
+        )
+        : (
+            result.daily_shopping_lists &&
+            Object.keys(result.daily_shopping_lists).length
+                ? result.daily_shopping_lists
+                : Object.keys(mealsByDay).length === 1 && result.shopping_list
+                    ? {
+                        [Object.keys(mealsByDay)[0]]: {
+                            budget: result.daily_budget,
+                            total_cost: result.total_cost,
+                            remaining_budget: result.remaining_budget,
+                            items: result.shopping_list,
+                        },
+                    }
+                    : {}
+        );
+
+    const formatDailyPlanMoney = value =>
+        value === null || value === undefined || value === '' ||
+        !Number.isFinite(Number(value))
+            ? 'Belum tersedia'
+            : 'Rp ' + Number(value).toLocaleString('id-ID');
+
+    $('shoppingList').innerHTML = Object.entries(dailyShoppingLists)
+        .map(([day, shopping]) => {
+            const products = Object.entries(shopping.items ?? {})
+                .flatMap(([category, items]) =>
+                    (Array.isArray(items) ? items : []).map(item => {
+                        const packages = Number(item.purchased_packages ?? 1);
+                        const price = item.price;
+                        const totalPrice = price !== null && price !== undefined &&
+                            price !== '' && Number.isFinite(Number(price)) &&
+                            Number.isFinite(packages)
+                                ? Number(price) * packages
+                                : null;
+
+                        const icon = item.icon ||
+                            (typeof productIcon === 'function'
+                                ? productIcon(category, item.name)
+                                : '🛒');
+
+                        return `
+                            <li class="product-item">
+                                <img
+                                    ${item.image_url
+                                        ? `src="${escapeHtml(item.image_url)}"`
+                                        : 'hidden'}
+                                    alt="${escapeHtml(item.name)}"
+                                    loading="lazy"
+                                    onerror="this.hidden=true; this.nextElementSibling.hidden=false;"
+                                >
+                                <span
+                                    class="product-image-fallback"
+                                    role="img"
+                                    aria-label="${escapeHtml(item.name)}"
+                                    ${item.image_url ? 'hidden' : ''}
+                                >${escapeHtml(icon)}</span>
+                                <span>
+                                    <b>${escapeHtml(item.name)}</b>
+                                    <small>
+                                        ${item.brand ? escapeHtml(item.brand) + ' · ' : ''}
+                                        ${packages} × ${escapeHtml(item.package)} ·
+                                        ${escapeHtml(category)} ·
+                                        ${formatDailyPlanMoney(totalPrice)}
+                                        (${formatDailyPlanMoney(price)} / kemasan)
+                                    </small>
+                                </span>
+                            </li>
+                        `;
+                    })
+                ).join('');
+
+            return `
+                <li class="shopping-day" data-plan-day="${escapeHtml(day)}">
+                    <div class="shopping-day-heading">
+                        <b>${escapeHtml(day)}</b>
+                        <small>
+                            Belanja ${formatDailyPlanMoney(shopping.total_cost)} ·
+                            sisa ${formatDailyPlanMoney(shopping.remaining_budget)}
+                            dari ${formatDailyPlanMoney(shopping.budget)}
+                        </small>
+                    </div>
+                    <ul class="daily-shopping-products">
+                        ${products || '<li>Belum ada produk yang dipilih pada tanggal ini.</li>'}
+                    </ul>
+                </li>
+            `;
+        }).join('') || '<li>Data daftar belanja harian belum tersedia.</li>';
+    $('mealPlan').innerHTML = Object.entries(mealsByDay)
         .map(
             ([day, meals]) => `
-        <div class="meal-day"><strong>${escapeHtml(day)}</strong>
+        <div class="meal-day" data-plan-day="${escapeHtml(day)}"><strong>${escapeHtml(day)}</strong>
             ${Object.entries(meals)
                 .map(([time, detail]) =>
                     typeof detail === 'string'
@@ -581,6 +620,7 @@ function renderPlan(result) {
         </div>`,
         )
         .join('');
+        alignPlanDays();
     renderUmkmMenus(state.umkmMenus, 'resultUmkmList');
     advanceToStep('results');
     const nutrition = result.nutrition_target;
@@ -775,8 +815,24 @@ async function generatePlan() {
             }),
         );
     } catch (error) {
-        showError(`Plan gagal dibuat: ${error.message}`);
-    } finally {
+    const message = String(error.message || '');
+
+    if (
+        message.includes(
+            'Program perubahan berat badan otomatis tidak tersedia'
+        )
+    ) {
+        advanceToStep('profile');
+        showError(
+            'Program diet atau bulking otomatis belum tersedia ' +
+            'untuk profil Anda. Anda dapat memilih menu seimbang ' +
+            'atau berkonsultasi dengan ahli gizi.'
+        );
+        return;
+    }
+
+    showError(`Plan gagal dibuat: ${message}`);
+    }   finally {
         $('generateButton').disabled = false;
         $('generateButton').textContent = 'Generate meal plan';
     }

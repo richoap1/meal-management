@@ -1,0 +1,201 @@
+/* VELNUTRI — dua kolom yang sama lebar, dikelompokkan per tanggal. */
+#planPanel .plan-columns.vn-aligned {
+    display: block;
+    width: 100%;
+    min-width: 0;
+}
+
+#planPanel .plan-columns.vn-aligned > .vn-plan-source[hidden] {
+    display: none !important;
+}
+
+#planPanel .vn-plan-days {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 22px;
+    margin-top: 22px;
+}
+
+#planPanel .vn-plan-day {
+    min-width: 0;
+    overflow: hidden;
+    border: 1px solid #dce6dc;
+    border-radius: 16px;
+    background: #ffffff;
+    box-shadow: 0 5px 18px rgba(23, 61, 53, 0.035);
+}
+
+#planPanel .vn-plan-day-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 20px;
+    flex-wrap: wrap;
+    padding: 15px 18px;
+    border-bottom: 1px solid #dce6dc;
+    background: #edf4e9;
+}
+
+#planPanel .vn-plan-day-header .vn-plan-date {
+    margin: 0;
+    color: #173d35;
+    font-size: 15px;
+    font-weight: 750;
+    line-height: 1.35;
+}
+
+#planPanel .vn-plan-budget {
+    color: #4d6d5e;
+    font-size: 11px;
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+}
+
+#planPanel .vn-plan-day-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 0;
+}
+
+#planPanel .vn-plan-side {
+    min-width: 0;
+    width: 100%;
+    padding: 16px 18px 18px;
+}
+
+#planPanel .vn-plan-side-meals {
+    border-left: 1px solid #e8eee6;
+    align-self: stretch;
+}
+
+#planPanel .vn-plan-side-title {
+    margin: 0 0 13px;
+    color: #173d35;
+    font-size: 13px;
+    font-weight: 750;
+    line-height: 20px;
+}
+
+#planPanel .vn-plan-products,
+#planPanel .vn-plan-recipes,
+#planPanel .vn-plan-products > .shopping-day,
+#planPanel .vn-plan-products .daily-shopping-products,
+#planPanel .vn-plan-recipes > .meal-day {
+    display: block;
+    min-width: 0;
+    width: 100%;
+    padding: 0;
+    margin: 0;
+    border: 0;
+    list-style: none;
+}
+
+#planPanel .vn-plan-products .shopping-day-heading,
+#planPanel .vn-plan-recipes > .meal-day > strong:first-child {
+    display: none !important;
+}
+
+#planPanel .vn-plan-products .daily-shopping-products,
+#planPanel .vn-plan-recipes > .meal-day {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: 9px;
+}
+
+#planPanel .vn-plan-products .daily-shopping-products > .product-item {
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+    min-width: 0;
+    width: 100%;
+    gap: 11px;
+    margin: 0;
+    padding: 10px;
+    border: 1px solid #e1e9df;
+    border-radius: 10px;
+    background: #fbfdf9;
+}
+
+#planPanel .vn-plan-products .product-item > img,
+#planPanel .vn-plan-products .product-item > .product-image-fallback {
+    width: 44px;
+    height: 44px;
+    flex: 0 0 44px;
+    border-radius: 9px;
+    object-fit: cover;
+}
+
+#planPanel .vn-plan-products .product-item > [hidden] {
+    display: none !important;
+}
+
+#planPanel .vn-plan-products .product-item > span:not(.product-image-fallback) {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+#planPanel .vn-plan-products .product-item small {
+    display: block;
+    line-height: 1.5;
+}
+
+#planPanel .vn-plan-recipes .recipe-card {
+    display: grid;
+    grid-template-columns: 76px minmax(0, 1fr);
+    align-items: start;
+    gap: 11px;
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+    padding: 10px;
+    border: 1px solid #e1e9df;
+    border-radius: 10px;
+    background: #fbfdf9;
+}
+
+#planPanel .vn-plan-recipes .recipe-card > img {
+    width: 76px;
+    height: 76px;
+    object-fit: cover;
+    border-radius: 8px;
+}
+
+#planPanel .vn-plan-recipes .recipe-card > div {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+#planPanel .vn-plan-recipes .recipe-card h4 {
+    line-height: 1.35;
+}
+
+#planPanel .vn-plan-empty {
+    border: 1px dashed #dce6dc;
+    border-radius: 10px;
+    margin: 0;
+    padding: 15px;
+    color: #718078;
+    font-size: 12px;
+}
+
+@media (max-width: 760px) {
+    #planPanel .vn-plan-day-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    #planPanel .vn-plan-side {
+        padding: 14px;
+    }
+
+    #planPanel .vn-plan-side-meals {
+        border-left: 0;
+        border-top: 1px solid #e8eee6;
+    }
+
+    #planPanel .vn-plan-day-header {
+        padding: 12px 14px;
+    }
+}

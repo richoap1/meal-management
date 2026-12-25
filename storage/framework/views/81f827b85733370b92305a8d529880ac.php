@@ -16,6 +16,8 @@
 
     <!-- Tempat untuk memuat CSS/JS spesifik halaman (seperti script FullCalendar) -->
     <?php echo $__env->yieldPushContent('scripts'); ?>
+    <link rel="stylesheet" href="<?php echo e(asset('css/inputs.css')); ?>">
+    <script src="<?php echo e(asset('js/inputs.js')); ?>" defer></script>
 </head>
 
 <body class="min-h-screen bg-gray-50 text-gray-800 antialiased">
@@ -102,12 +104,17 @@
                             >Shopping list</a
                         >
                         <?php if(Auth::user()->role !== 'admin'): ?>
-                            <a href="<?php echo e(route('recipes.index')); ?>"
+                            <a
+                                href="<?php echo e(route('recipes.index')); ?>"
                                 class="<?php echo \Illuminate\Support\Arr::toCssClasses([
                                     'rounded-xl px-3 py-3 text-sm font-semibold transition-colors',
                                     'bg-emerald-50 text-emerald-800' => request()->routeIs('recipes.*'),
                                     'text-gray-600 hover:bg-gray-50 hover:text-emerald-700' => !request()->routeIs('recipes.*'),
                                 ]); ?>"
+                                <?php if(request()->routeIs('recipes.*')): ?>
+                                    aria-current="page"
+                                <?php endif; ?>
+                            >
                                 Recipes
                             </a>
                         <?php endif; ?>

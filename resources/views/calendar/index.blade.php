@@ -1,158 +1,124 @@
-@extends ('layouts.app')
+@extends('layouts.app')
 
-@section ('content')
-    <div class="mx-auto max-w-6xl space-y-6">
-        <div class="flex flex-wrap items-end justify-between gap-4">
-            <div>
-                <p class="text-sm font-semibold tracking-widest text-emerald-700">VELNUTRI / CALENDAR</p>
-                <h1 class="mt-1 text-3xl font-bold text-gray-900">My meal calendar</h1>
-                <p class="mt-1 text-sm text-gray-500">Click a meal to see the recipe, store, and full details.</p>
-            </div>
-            <a
-                href="{{ route('planner.index') }}"
-                class="rounded-lg bg-emerald-700 px-4 py-2.5 text-sm font-semibold text-white"
-                >Generate new plan</a
-            >
+@section('content')
+<div id="vnCalendar" class="vn-calendar"
+     data-events-url="{{ route('calendar.events') }}"
+     data-entry-url="{{ url('/calendar/entries') }}">
+    <header class="vn-cal-pagehead">
+        <div>
+            <h1>Kalender makanan</h1>
+            <p>Atur jadwal, lihat resep, dan rencanakan makanan Anda.</p>
         </div>
-        <div id="calendar" class="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm"></div>
-    </div>
+        <a class="vn-cal-button vn-cal-primary" href="{{ route('planner.index') }}">
+            <span aria-hidden="true">＋</span> Buat meal plan
+        </a>
+    </header>
 
-    <div
-        id="mealModal"
-        class="fixed inset-0 z-50 hidden items-center justify-center bg-gray-900/50 p-4"
-    >
-        <div class="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-white shadow-xl">
-            <div class="flex items-center justify-between border-b border-gray-100 p-5">
-                <h2 id="modalTitle" class="text-xl font-bold text-gray-900"></h2>
-                <button id="closeModal" type="button" class="text-2xl text-gray-400">
-                    &times;
-                </button>
-            </div>
-            <div id="modalBody" class="p-5"></div>
+    <div class="vn-cal-summary" aria-label="Ringkasan jadwal">
+        <div class="vn-cal-stat">
+            <span class="vn-cal-stat-icon vn-cal-stat-green" aria-hidden="true">▦</span>
+            <div><small>Menu pada periode ini</small><strong id="vnStatMeals">—</strong></div>
+        </div>
+        <div class="vn-cal-stat">
+            <span class="vn-cal-stat-icon vn-cal-stat-gold" aria-hidden="true">✓</span>
+            <div><small>Hari terjadwal</small><strong id="vnStatDays">—</strong></div>
+        </div>
+        <div class="vn-cal-stat">
+            <span class="vn-cal-stat-icon vn-cal-stat-blue" aria-hidden="true">◷</span>
+            <div><small>Menu hari dipilih</small><strong id="vnStatSelected">—</strong></div>
         </div>
     </div>
+
+    <div class="vn-cal-feedback" role="status" id="vnCalFeedback" hidden>
+        <span id="vnCalFeedbackText"></span>
+        <button type="button" class="vn-cal-link" id="vnCalRetry" hidden>Coba lagi</button>
+    </div>
+
+    <div class="vn-cal-layout">
+        <section class="vn-cal-panel vn-cal-main" aria-label="Kalender makanan">
+            <div class="vn-cal-toolbar">
+                <div class="vn-cal-navigation">
+                    <button type="button" id="vnCalPrev" class="vn-cal-icon-button" aria-label="Periode sebelumnya">‹</button>
+                    <h2 id="vnCalPeriod" aria-live="polite"></h2>
+                    <button type="button" id="vnCalNext" class="vn-cal-icon-button" aria-label="Periode berikutnya">›</button>
+                    <button type="button" id="vnCalToday" class="vn-cal-button vn-cal-outline">Hari ini</button>
+                </div>
+                <div class="vn-cal-switch" aria-label="Tampilan kalender">
+                    <button type="button" data-view="month" aria-pressed="true">Bulan</button>
+                    <button type="button" data-view="week" aria-pressed="false">Minggu</button>
+                </div>
+            </div>
+            <div class="vn-cal-filters">
+                <div class="vn-cal-filter-list" aria-label="Filter waktu makan">
+                    <button type="button" data-meal-filter="all" aria-pressed="true">Semua</button>
+                    <button type="button" data-meal-filter="breakfast" aria-pressed="false"><i class="vn-cal-dot vn-cal-breakfast" aria-hidden="true"></i>Sarapan</button>
+                    <button type="button" data-meal-filter="lunch" aria-pressed="false"><i class="vn-cal-dot vn-cal-lunch" aria-hidden="true"></i>Siang</button>
+                    <button type="button" data-meal-filter="dinner" aria-pressed="false"><i class="vn-cal-dot vn-cal-dinner" aria-hidden="true"></i>Malam</button>
+                    <button type="button" data-meal-filter="other" aria-pressed="false"><i class="vn-cal-dot vn-cal-other" aria-hidden="true"></i>Lainnya</button>
+                </div>
+                <label class="vn-cal-search">
+                    <span aria-hidden="true">⌕</span>
+                    <input type="search" id="vnCalSearch" placeholder="Cari menu..." aria-label="Cari nama menu">
+                </label>
+            </div>
+            <div class="vn-cal-weekdays" aria-hidden="true">
+                <span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span><span>Min</span>
+            </div>
+            <div id="vnCalGrid" class="vn-cal-grid" aria-label="Pilih tanggal" aria-busy="true"></div>
+            <div class="vn-cal-foot">
+                <span>Klik tanggal untuk melihat seluruh menu.</span>
+                <span><i class="vn-cal-today-dot" aria-hidden="true"></i> Hari ini</span>
+            </div>
+        </section>
+
+        <aside class="vn-cal-panel vn-cal-agenda" aria-label="Jadwal hari dipilih">
+            <div class="vn-cal-agenda-head">
+                <p id="vnAgendaWeekday"></p>
+                <h2 id="vnAgendaDate"></h2>
+                <span class="vn-cal-count" id="vnAgendaCount">—</span>
+            </div>
+            <div id="vnAgendaNutrition" class="vn-cal-daily-summary" hidden></div>
+            <div id="vnAgendaList" class="vn-cal-agenda-list" aria-live="polite"></div>
+            <div class="vn-cal-agenda-foot">
+                <a href="{{ route('planner.index') }}">Tambah meal plan <span aria-hidden="true">→</span></a>
+            </div>
+        </aside>
+    </div>
+
+    <dialog id="mealModal" class="vn-cal-dialog" aria-labelledby="modalTitle">
+        <div class="vn-cal-modal-inner">
+            <header class="vn-cal-modal-header">
+                <div><p id="vnModalMeta"></p><h2 id="modalTitle">Detail resep</h2></div>
+                <button type="button" class="vn-cal-icon-button" id="closeModal" aria-label="Tutup detail resep">×</button>
+            </header>
+            <div id="modalBody" class="vn-cal-modal-body"></div>
+            <footer class="vn-cal-modal-actions">
+                <div id="vnCalEditPanel" class="vn-cal-edit-panel" hidden>
+                    <form id="vnCalMoveForm">
+                        <label for="vnCalMoveDate">Tanggal baru</label>
+                        <div class="vn-cal-move-row">
+                            <input type="date" id="vnCalMoveDate" required>
+                            <button class="vn-cal-button vn-cal-primary" id="vnCalMoveSave" type="submit">Simpan</button>
+                            <button class="vn-cal-button vn-cal-outline" id="vnCalMoveCancel" type="button">Batal</button>
+                        </div>
+                    </form>
+                </div>
+                <div id="vnCalDeleteConfirm" class="vn-cal-delete-confirm" hidden>
+                    <p>Hapus menu ini dari kalender? Resep aslinya tidak akan dihapus.</p>
+                    <button class="vn-cal-button vn-cal-danger" id="vnCalDeleteYes" type="button">Ya, hapus jadwal</button>
+                    <button class="vn-cal-button vn-cal-outline" id="vnCalDeleteCancel" type="button">Batal</button>
+                </div>
+                <p id="vnCalModalStatus" class="vn-cal-action-status" role="status" hidden></p>
+                <div class="vn-cal-action-row">
+                    <button type="button" class="vn-cal-button vn-cal-outline" id="vnCalMoveShow">Pindah tanggal</button>
+                    <button type="button" class="vn-cal-button vn-cal-danger-soft" id="vnCalDeleteShow">Hapus jadwal</button>
+                </div>
+            </footer>
+        </div>
+    </dialog>
+</div>
 @endsection
 
-@push ('scripts')
-    @vite (['resources/css/calendar.css'])
-    <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.10/index.global.min.js"></script>
-    <script>
-        document.addEventListener('DOMContentLoaded', () => {
-            const modal = document.getElementById('mealModal');
-            const csrf = document.querySelector('meta[name="csrf-token"]').content;
-            const mobileCalendar = window.matchMedia('(max-width: 639px)');
-            const calendar = new FullCalendar.Calendar(document.getElementById('calendar'), {
-                initialView: mobileCalendar.matches ? 'listWeek' : 'dayGridMonth',
-                height: 'auto',
-                events: '{{ route('calendar.events') }}',
-                eventClick: ({ event }) => {
-                    const data = event.extendedProps;
-                    const ingredients = (data.ingredients || [])
-                        .map(
-                            (item) =>
-                                `<li>${typeof item === 'string' ? item : `${item.name}: ${item.quantity}`}</li>`,
-                        )
-                        .join('');
-                    const steps = (data.recipe?.steps || []).map((step) => `<li>${step}</li>`).join('');
-                    const imageMarkup = data.image_url
-                        ? `<img src="${data.image_url}" class="h-56 w-full rounded-xl object-cover" alt="${event.title}">`
-                        : '';
-                    const storeMarkup = data.store
-                        ? `
-                            <div class="rounded-xl border border-emerald-100 bg-emerald-50 p-4">
-                                <p class="text-xs font-bold uppercase text-emerald-700">Store</p>
-                                <p class="mt-1 font-bold">${data.store.name}</p>
-                                <p class="text-sm text-gray-600">${data.store.address}</p>
-                                <a
-                                    target="_blank"
-                                    href="https://www.google.com/maps/search/?api=1&query=${data.store.latitude},${data.store.longitude}"
-                                    class="mt-2 inline-block text-xs font-semibold text-emerald-700"
-                                >
-                                    Open in Maps →
-                                </a>
-                            </div>
-                        `
-                        : '';
-                    modal.querySelector('#modalTitle').textContent = event.title;
-                    modal.querySelector('#modalBody').innerHTML = `
-                            <div class="space-y-4">
-                                <p class="text-sm font-semibold text-emerald-700">
-                                    ${data.type} · ${event.start.toLocaleDateString('id-ID', { dateStyle: 'full' })}
-                                </p>
-                                ${imageMarkup}
-                                <div class="grid gap-3 sm:grid-cols-2">
-                                    <div class="rounded-lg bg-gray-50 p-3">
-                                        <p class="text-xs text-gray-500">Calories</p>
-                                        <p class="font-bold">${data.calories != null && Number(data.calories) > 0 ? Number(data.calories).toLocaleString('id-ID') + ' kcal' : 'Belum dihitung'}</p>
-                                    </div>
-                                    <div class="rounded-lg bg-gray-50 p-3">
-                                        <p class="text-xs text-gray-500">Carbohydrates</p>
-                                        <p class="font-bold">${data.carbs != null && Number(data.carbs) > 0 ? Number(data.carbs).toLocaleString('id-ID') + ' g' : 'Belum dihitung'}</p>
-                                    </div>
-                                </div>
-                                ${storeMarkup}
-                                <div>
-                                    <h3 class="font-bold">Ingredients</h3>
-                                    <ul class="mt-2 list-disc space-y-1 pl-5 text-sm text-gray-600">
-                                        ${ingredients}
-                                    </ul>
-                                </div>
-                                <div>
-                                    <h3 class="font-bold">How to cook</h3>
-                                    <ol class="mt-2 list-decimal space-y-1 pl-5 text-sm text-gray-600">
-                                        ${steps}
-                                    </ol>
-                                </div>
-                                <div class="flex gap-2">
-                                    <button
-                                        class="rounded-lg border border-emerald-200 px-3 py-2 text-xs font-semibold text-emerald-700"
-                                        onclick="moveMeal(${event.id}, '${event.startStr}')"
-                                    >
-                                        Change date
-                                    </button>
-                                    <button
-                                        class="rounded-lg border border-red-200 px-3 py-2 text-xs font-semibold text-red-600"
-                                        onclick="deleteMeal(${event.id})"
-                                    >
-                                        Delete meal
-                                    </button>
-                                </div>
-                            </div>
-                        `;
-                    modal.classList.remove('hidden');
-                    modal.classList.add('flex');
-                },
-            });
-            calendar.render();
-            mobileCalendar.addEventListener('change', ({ matches }) => {
-                calendar.changeView(matches ? 'listWeek' : 'dayGridMonth');
-            });
-            document.getElementById('closeModal').onclick = () => modal.classList.add('hidden');
-            window.moveMeal = async (id, currentDate) => {
-                const date = prompt('New date (YYYY-MM-DD)', currentDate);
-                if (!date) return;
-                await fetch(`/calendar/entries/${id}`, {
-                    method: 'PATCH',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'X-CSRF-TOKEN': csrf,
-                    },
-                    body: JSON.stringify({
-                        date,
-                    }),
-                });
-                location.reload();
-            };
-            window.deleteMeal = async (id) => {
-                if (!confirm('Delete this meal?')) return;
-                await fetch(`/calendar/entries/${id}`, {
-                    method: 'DELETE',
-                    headers: {
-                        'X-CSRF-TOKEN': csrf,
-                    },
-                });
-                location.reload();
-            };
-        });
-    </script>
+@push('scripts')
+    @vite(['resources/css/calendar.css', 'resources/js/calendar.js'])
 @endpush

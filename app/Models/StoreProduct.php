@@ -23,8 +23,8 @@ class StoreProduct extends Model
     ];
 
     protected $casts = [
-    'price' => 'float',
-    'is_available' => 'boolean',
-    'nutrition_profile' => 'array',
-];
+        'price' => 'float',
+        'is_available' => 'boolean',
+        'nutrition_profile' => 'array',
+    ];
 }

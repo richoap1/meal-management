@@ -135,41 +135,39 @@ class MealPrepController extends Controller
 
         // Semua target berasal dari service, bukan dari nilai tetap kategori.
         try {
-    $nutritionTarget = app(NutritionGoalService::class)
-        ->calculate($data);
+            $nutritionTarget = app(NutritionGoalService::class)
+                ->calculate($data);
+        } catch (ValidationException $e) {
+            $reviewMessage = 'Program kenaikan berat badan memerlukan penilaian ahli gizi untuk profil ini.';
 
-} catch (ValidationException $e) {
+            $messages = collect($e->errors())
+                ->flatten()
+                ->unique()
+                ->values()
+                ->all();
 
-    $reviewMessage = 'Program kenaikan berat badan memerlukan penilaian ahli gizi untuk profil ini.';
+            if (
+                $data['nutrition_goal'] !== 'bulking' ||
+                $messages !== [$reviewMessage]
+            ) {
+                throw $e;
+            }
 
-    $messages = collect($e->errors())
-        ->flatten()
-        ->unique()
-        ->values()
-        ->all();
-
-        if (
-            $data['nutrition_goal'] !== 'bulking' ||
-            $messages !== [$reviewMessage]
-        ) {
-            throw $e;
+            $nutritionTarget = [
+                'goal' => $data['nutrition_goal'],
+                'mode' => 'balanced',
+                'maintenance_calories' => null,
+                'calories' => null,
+                'carbs' => null,
+                'protein' => null,
+                'fat' => null,
+                'activity_factor' => null,
+                'status' => 'review_required',
+                'message' => 'Target bulking memerlukan penilaian ahli gizi. '
+                    . 'Menu berikut merupakan inspirasi masakan, '
+                    . 'bukan program kenaikan berat badan personal.',
+            ];
         }
-
-        $nutritionTarget = [
-            'goal' => $data['nutrition_goal'],
-            'mode' => 'balanced',
-            'maintenance_calories' => null,
-            'calories' => null,
-            'carbs' => null,
-            'protein' => null,
-            'fat' => null,
-            'activity_factor' => null,
-            'status' => 'review_required',
-            'message' => 'Target bulking memerlukan penilaian ahli gizi. '
-                . 'Menu berikut merupakan inspirasi masakan, '
-                . 'bukan program kenaikan berat badan personal.',
-        ];
-    }
         $matcher = app(MealNutritionMatcher::class);
 
         $maintenanceCalories = $nutritionTarget['maintenance_calories'];
@@ -293,6 +291,7 @@ class MealPrepController extends Controller
         $mealPlan = [];
         $dailyShoppingLists = [];
         $dailyNutrition = [];
+        $dailyPlan = [];
         $usedRecipeCombinations = [];
         $mealTypes = ['Breakfast', 'Lunch', 'Dinner'];
 
@@ -304,7 +303,9 @@ class MealPrepController extends Controller
         $allDaysMatched = $dailyCalories !== null;
 
         for ($day = 1; $day <= $days; $day++) {
-            $dateLabel = $startDate->copy()->addDays($day - 1)->format('D, d M Y');
+            $planDate = $startDate->copy()->addDays($day - 1);
+            $dateLabel = $planDate->format('D, d M Y');
+            $dateKey = $planDate->toDateString();
 
             $inventory = array_fill_keys($categories, []);
             $inventory['Lemak'] = [];
@@ -665,6 +666,8 @@ class MealPrepController extends Controller
             }
 
             $dailyShoppingLists[$dateLabel] = [
+                'date' => $dateLabel,
+                'date_key' => $dateKey,
                 'budget' => $budget,
                 'total_cost' => $dayTotalCost,
                 'remaining_budget' => $budget - $dayTotalCost,
@@ -682,6 +685,17 @@ class MealPrepController extends Controller
                 'protein' => $dayComplete ? round($dayProtein, 1) : null,
                 'fat' => $dayComplete ? round($dayFat, 1) : null,
                 'status' => $dayComplete ? 'estimated_match' : 'inspiration_only',
+            ];
+
+            // Satu entri lengkap untuk satu tanggal. Belanja, resep, dan
+            // gizi berasal dari hasil pemilihan bahan pada iterasi yang sama.
+            // Jangan gunakan daftar belanja hari pertama untuk hari lain.
+            $dailyPlan[] = [
+                'date' => $dateLabel,
+                'date_key' => $dateKey,
+                'shopping' => $dailyShoppingLists[$dateLabel],
+                'meals' => $mealPlan[$dateLabel],
+                'nutrition' => $dailyNutrition[$dateLabel],
             ];
         }
 
@@ -707,8 +721,10 @@ class MealPrepController extends Controller
             'subscription_status' => $isSubscribed ? 'Weekly Plan' : 'Daily Plan',
             'daily_budget' => $budget,
             'total_budget' => $totalBudget,
+            'daily_plan' => $dailyPlan,
             'daily_shopping_lists' => $dailyShoppingLists,
-            'shopping_list' => reset($dailyShoppingLists)['items'],
+            // Alias lama khusus kompatibilitas: hanya daftar hari pertama.
+            'shopping_list' => $dailyPlan[0]['shopping']['items'] ?? [],
             'total_cost' => $totalCost,
             'remaining_budget' => $totalBudget - $totalCost,
             'total_calories' => $allDaysMatched ? $totalCalories : null,

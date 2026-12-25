@@ -9,9 +9,18 @@ export default defineConfig({
             input: [
                 'resources/css/app.css',
                 'resources/js/app.js',
+
+                // Planner
                 'resources/css/planner.css',
                 'resources/js/planner.js',
+
+                // Calendar
                 'resources/css/calendar.css',
+                'resources/js/calendar.js',
+
+                // Shopping List
+                'resources/css/shopping-list.css',
+                'resources/js/shopping-list.js',
             ],
             refresh: true,
             fonts: [

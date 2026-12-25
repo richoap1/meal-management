@@ -16,6 +16,8 @@
 
     <!-- Tempat untuk memuat CSS/JS spesifik halaman (seperti script FullCalendar) -->
     @stack ('scripts')
+    <link rel="stylesheet" href="{{ asset('css/inputs.css') }}">
+    <script src="{{ asset('js/inputs.js') }}" defer></script>
 </head>
 
 <body class="min-h-screen bg-gray-50 text-gray-800 antialiased">
@@ -101,13 +103,18 @@
                             @if (request()->routeIs('shopping-list.*')) aria-current="page" @endif
                             >Shopping list</a
                         >
-                        @if(Auth::user()->role !== 'admin')
-                            <a href="{{ route('recipes.index') }}"
+                        @if (Auth::user()->role !== 'admin')
+                            <a
+                                href="{{ route('recipes.index') }}"
                                 @class([
                                     'rounded-xl px-3 py-3 text-sm font-semibold transition-colors',
                                     'bg-emerald-50 text-emerald-800' => request()->routeIs('recipes.*'),
                                     'text-gray-600 hover:bg-gray-50 hover:text-emerald-700' => !request()->routeIs('recipes.*'),
                                 ])
+                                @if (request()->routeIs('recipes.*'))
+                                    aria-current="page"
+                                @endif
+                            >
                                 Recipes
                             </a>
                         @endif
